@@ -1,0 +1,80 @@
+{
+  "description": "조문 topic 태그. 조문 예외(articles)가 장 기본값(chapters)보다 우선한다. 범위 판단은 scope_policy.json에서 한다.",
+  "LSA": {
+    "chapters": {
+      "1": "general",
+      "2": "labor_contract",
+      "3": "wages",
+      "4": "working_hours",
+      "5": "women_minors",
+      "6": "safety_health",
+      "6-2": "workplace_harassment",
+      "7": "apprenticeship",
+      "8": "accident_compensation",
+      "9": "rules_of_employment",
+      "10": "dormitory",
+      "11": "labor_inspection",
+      "12": "penalties"
+    },
+    "articles": {
+      "23": "dismissal",
+      "24": "dismissal",
+      "25": "dismissal",
+      "26": "dismissal",
+      "27": "dismissal",
+      "28": "dismissal",
+      "29": "dismissal",
+      "30": "dismissal",
+      "31": "dismissal",
+      "32": "dismissal",
+      "33": "dismissal",
+      "34": "retirement_benefit"
+    },
+    "default": "other"
+  },
+  "LSA_DECREE": {
+    "articles": {
+      "7": "general",
+      "9": "labor_contract",
+      "30": "working_hours"
+    },
+    "default": "other"
+  },
+  "MWA": {
+    "chapters": {
+      "1": "minimum_wage",
+      "2": "minimum_wage",
+      "3": "minimum_wage_setting",
+      "4": "minimum_wage_setting",
+      "5": "other",
+      "6": "penalties"
+    },
+    "default": "other"
+  },
+  "FWA": {
+    "chapters": {
+      "1": "general",
+      "2": "employer_procedure",
+      "3": "employment_management",
+      "4": "foreign_worker_protection",
+      "5": "administration",
+      "6": "penalties"
+    },
+    "articles": {
+      "9": "labor_contract",
+      "13": "foreign_worker_insurance",
+      "15": "foreign_worker_insurance",
+      "23": "foreign_worker_insurance",
+      "14": "social_insurance",
+      "16": "wages",
+      "22": "labor_contract",
+      "22-2": "dormitory",
+      "18": "stay_permit",
+      "18-2": "stay_permit",
+      "18-3": "stay_permit",
+      "18-4": "stay_permit",
+      "25": "stay_permit"
+    },
+    "default": "other"
+  }
+}

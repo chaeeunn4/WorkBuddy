@@ -1,0 +1,47 @@
+{
+  "description": "초안. 라우터 경로별로 답변 근거로 쓸 topic과, 검색 1위가 이 topic이면 거절로 돌릴 topic. 검색 단계에서 사용한다.",
+  "routes": {
+    "LABOR_QA": {
+      "answer_topics": [
+        "general",
+        "labor_contract",
+        "wages",
+        "working_hours",
+        "minimum_wage",
+        "foreign_worker_insurance"
+      ],
+      "refuse_topics": [
+        "dismissal",
+        "accident_compensation",
+        "penalties",
+        "labor_inspection",
+        "workplace_harassment",
+        "stay_permit",
+        "employer_procedure"
+      ]
+    },
+    "FINANCE_QA": {
+      "answer_topics": [
+        "banking",
+        "cards",
+        "savings",
+        "insurance",
+        "remittance",
+        "fraud",
+        "foreign_worker_insurance",
+        "social_insurance"
+      ],
+      "refuse_topics": [
+        "stay_permit"
+      ]
+    }
+  },
+  "status": {
+    "ok": "answer_en",
+    "amended_pending": "answer_en_with_pending_notice",
+    "stale": "answer_from_korean_original",
+    "unverified": "answer_en_with_as_of",
+    "unmatched": "exclude",
+    "deleted": "exclude"
+  }
+}

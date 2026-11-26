@@ -11,6 +11,6 @@
     "wage_notice_2027": {"kind": "wage_notice", "role": "reference", "title": "2027년 적용 최저임금 고시"},
     "annex_1": {"kind": "annex", "role": "reference", "title": "근로기준법 시행령 별표 1 (상시 4명 이하 사업장 적용 규정)"},
     "annex_2": {"kind": "annex", "role": "reference", "title": "근로기준법 시행령 별표 2 (단시간근로자 근로조건 결정기준)"},
-    "guidebook": {"kind": "guidebook", "role": "search", "title": "Financial Guidebook for Foreigners in Korea (FSS)"}
+    "guidebook": {"kind": "guidebook", "role": "search", "title": "Financial Guidebook for Foreigners in Korea (FSS)", "as_of": "2022-11-08"}
   }
 }

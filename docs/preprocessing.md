@@ -13,7 +13,7 @@
 | `lsa_ko`, `lsa_decree_ko` | 한국어 원문 | 근거·검증용 |
 | `wage_notice_2026`, `wage_notice_2027` | 최저임금 고시 | 근거·검증용 (`rates.json` 대조) |
 | `annex_1`, `annex_2` | 시행령 별표 1·2 | 근거·검증용 (사람이 번역한 고정 문장으로 반영, 다음 커밋) |
-| `guidebook` | 금융 가이드북 | 검색 대상 (다음 커밋) |
+| `guidebook` | 금융 가이드북 | 검색 대상 (영어 본문 + 한국어 짝) |
 
 범위 판단은 전처리에서 하지 않는다. 조문을 모두 넣고 `topic`(`statute_topics.json`)과 `status`만 붙인다.
 어떤 topic을 답변에 쓸지는 검색 단계에서 `scope_policy.json`으로 정한다.
@@ -50,11 +50,44 @@ python -m preprocess status
 python -m preprocess statutes          # → data/processed/statutes/ (documents.jsonl, report.md)
 python -m preprocess check-rates       # 고시 ↔ rates.json
 python -m preprocess check-rates --apply   # 일치하면 rates.json에 고시 번호와 verified 기록
+
+python -m preprocess register guidebook "C:\경로\Financial guide book for foreigners in Korea_English.pdf"
+python -m preprocess guidebook         # → data/processed/guidebook/ (documents.jsonl, report.md)
 ```
 
 법령이 개정되면 새 PDF를 같은 source로 `register`한 뒤 `statutes`를 다시 실행한다. 같은 파일은 다시 등록되지 않는다.
+
+## 금융 가이드북
+
+영어·한국어가 한 쪽에 섞여 있고 레이아웃이 쪽마다 달라서, **글꼴로 언어를 나눈다**
+(영어: MyriadPro·Univers·Helvetica, 한국어: SDGothic 계열, 쪽 번호 DINPro는 버림).
+
+| 규칙 | 내용 |
+| --- | --- |
+| 섹션 지도 | 목차(6~11쪽)를 읽어 장·절·소절과 시작 쪽을 얻는다. 목차 머리글은 왼쪽 쪽에만 있어서 오른쪽 쪽은 형식으로 판별 |
+| 문서 단위 | 소절 `(n)` 하나가 문서 하나 (`GUIDE:<장>-<절>-(<소절>)`). 목차에 없는 사례(`-cases`)·요약(`-wrapup`)은 별도 문서 |
+| 제외 | 표지·목차, 장 시작~첫 절·절 시작~첫 소절 사이의 만화 도입부, 빈 쪽, 본문 중간의 연락처 표(전화번호 6개 이상이면서 100자당 1개 이상) |
+| 부록 | References(161쪽~)는 `data/reference/guidebook_references.json` 규칙으로 따로 처리. 참고자료 2·3·4는 은행·카드사 하나당 문서 하나(`GUIDE:REF-<n>:<기관>`, `group: GUIDE:REF-<n>`, `status: unverified`), 참고자료 1(지점 목록)과 집필진·판권 쪽은 제외 |
+| 연결 | 본문의 `Reference n`·`참고 자료 n`·`p.NNN`(부록 쪽)을 찾아 `see_also: ["GUIDE:REF-n"]`. 제외한 부록을 가리키면 `notes`에 안내 문장. 149쪽처럼 번호 없이 가리키는 곳은 `extra_links` 패턴 |
+| 쪽 나누기 | 한 쪽에서 여러 소절이 시작하면 본문의 `(n)` 제목 줄에서 나눈다. 한국어도 같은 번호로 나눈다(원문 오타 `6)`도 인정) |
+| 정리 | 세로 장 표시(`VI.` + 한 단어씩) 제거, 영어 줄 끝 하이픈 잇기, 장식 첫 글자 붙이기(`S cammers` → `Scammers`, `I am`은 유지), `① ①` → `①` |
+| 제목 줄 | 글자 과반이 11pt 이상이거나 굵은 글꼴인 줄을 제목으로 보고 본문과 잇지 않는다. 모양(크기·굵기)이 같은 연속 줄만 한 제목으로 잇는다 |
+| 그림 | 쪽 면적 3% 이상 이미지는 읽지 않고 `figures: [{page, count, source}]`만 남긴다. 그림 30% 이상·영어 400자 미만 쪽은 `report.md`에 직접 확인할 쪽으로 출력 |
+| topic | `data/reference/guidebook_topics.json` (장 기본값 + 절 단위 예외) |
+
+## see_also는 어떻게 쓰나 (검색 단계)
+
+1. 질문으로 유사도 검색 → 본문 문서(예: `GUIDE:1-2-(3)` ATM 이용하기)가 뽑힌다.
+2. 뽑힌 문서의 `see_also`(`GUIDE:REF-4`)와 `group`이 같은 문서를 **키로** 가져와 근거에 붙인다(유사도 검색 아님).
+3. `status: unverified` 부록이 근거에 들어가면 답변에 "2022년 가이드북 기준, 은행에 확인" 문구를 붙인다(`scope_policy.json`의 status 규칙).
+4. `notes`가 있으면 그 문장을 답변 안내로 쓴다. 사용자가 갖고 있지 않은 책의 쪽 번호("p.172 참조")는 답변에 쓰지 않는다.
 
 ## 알려진 한계
 
 - 한국어 PDF는 줄이 단어 중간에서 바뀌기도 해서, 이어 붙인 문장에 띄어쓰기가 하나 더 들어갈 수 있다(예: "통상 근로 자"). 한국어 원문은 검증·근거용이고 답변에는 출처 조문과 쪽을 함께 표시한다.
 - 한국어 부칙은 파싱하지 않는다. 시행일은 조문 아래의 `[시행일: …]` 표기로만 판단한다.
+- 가이드북 한국어 본문은 글자 단위로 줄이 바뀌므로 한글끼리 이어지는 줄은 공백 없이 붙인다. 실제 띄어쓰기 자리에서 줄이 바뀐 경우에는 붙어 버린다(예: "수있습니다"). 제목 줄은 이 규칙에서 빠진다.
+- 가이드북 그림(주로 2022년 은행·공공 사이트 화면 캡처) 안의 글자는 읽지 않는다. 단계 설명은 그림 옆 글상자에 텍스트로 있다. 149쪽 카드사 번호표 이미지는 같은 내용인 참고자료 3과 연결해 대신한다.
+- 부록 표는 PDF 표 선이 일부만 있어 표 추출 대신 기관명 목록(`entities`)으로 행을 나눈다. 판이 바뀌면 기관명 목록과 쪽 범위를 다시 확인해야 한다.
+- 가이드북 차트의 숫자 라벨은 한국어 글꼴이라 영어 본문에서 빠진다. 통계가 2022년 기준이라 답변에 쓰지 않는 것을 전제로 둔다.
+- 가이드북 영어에 줄 끝 하이픈이 다음 단으로 넘어간 경우 5건이 남는다(`report.md`의 하이픈 잔여).

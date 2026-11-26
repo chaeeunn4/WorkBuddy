@@ -99,8 +99,9 @@ def list_releases(root: Path | None = None) -> list[str]:
 
 
 def diff(old: list[dict], new: list[dict]) -> dict:
-    before = {c["chunk_id"]: c["text"] for c in old}
-    after = {c["chunk_id"]: c["text"] for c in new}
+    """청크 id 기준 차이. 본문뿐 아니라 topic·status 같은 메타데이터가 바뀌어도 changed로 센다."""
+    before = {c["chunk_id"]: json.dumps(c, sort_keys=True, ensure_ascii=False) for c in old}
+    after = {c["chunk_id"]: json.dumps(c, sort_keys=True, ensure_ascii=False) for c in new}
     return {"added": sorted(after.keys() - before.keys()),
             "removed": sorted(before.keys() - after.keys()),
             "changed": sorted(k for k in after.keys() & before.keys() if after[k] != before[k])}

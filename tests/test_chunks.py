@@ -99,6 +99,8 @@ def test_build_promote_and_diff(tmp_path):
                                          "guidebook": [guide(see_also=["GUIDE:REF-4"]), ref(), ref("kb")]})
     m2 = release.build(root, paths, cfg, release_id="r2")
     assert m2["compared_to"] == "r1" and m2["changes"] == {"added": 1, "removed": 0, "changed": 1}
+    assert release.diff([{"chunk_id": "a", "text": "x", "topic": "other"}],
+                        [{"chunk_id": "a", "text": "x", "topic": "wages"}])["changed"] == ["a"]   # 메타데이터 변경
     assert release.current_id(root) == "r1"                       # build만으로는 바뀌지 않음
     release.promote("r2", root=root)
     release.promote("r1", root=root)                              # 되돌리기

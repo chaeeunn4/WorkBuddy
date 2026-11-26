@@ -3,7 +3,7 @@ import string
 from app.rules.conditions import load_conditions
 from app.rules.rates import load_rates
 
-EXPECTED_IDS = {"C0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "M1", "W1"}
+EXPECTED_IDS = {"C0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "M1", "W1"}
 
 
 def test_condition_ids():

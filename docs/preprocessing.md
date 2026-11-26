@@ -1,6 +1,6 @@
 # PDF 전처리
 
-원본 PDF → 문서(조문·섹션) → (다음 커밋) 청크. 원본은 고치지 않고, 뒤 단계는 원본에서 언제든 다시 만든다.
+원본 PDF → 문서(조문·섹션·정리 문장) → 청크(release) → (다음 단계) 벡터 DB. 원본은 고치지 않고, 뒤 단계는 원본에서 언제든 다시 만든다.
 
 ## 자료 구분 (`data/reference/corpus.json`)
 
@@ -57,6 +57,10 @@ python -m preprocess guidebook         # → data/processed/guidebook/ (document
 python -m preprocess register annex_1 "C:\경로\[별표 1] 상시 4명 이하의 근로자를 사용하는 사업 또는 사업장에 적용하는 법 규정(제7조 관련).pdf"
 python -m preprocess register annex_2 "C:\경로\[별표 2] 단시간근로자의 근로조건 결정기준 등에 관한 사항(제9조제1항 관련).pdf"
 python -m preprocess curated           # → data/processed/curated/ (documents.jsonl, report.md), 대조 실패 시 종료 코드 1
+
+python -m preprocess chunks            # → data/processed/releases/<id>/ (점검 실패 시 종료 코드 1)
+python -m preprocess promote           # 가장 최근 release를 CURRENT로 (ID를 주면 그 release, 되돌리기도 같은 명령)
+python -m preprocess releases          # 목록, *가 CURRENT
 ```
 
 법령이 개정되면 새 PDF를 같은 source로 `register`한 뒤 `statutes`를 다시 실행한다. 같은 파일은 다시 등록되지 않는다.
@@ -106,12 +110,39 @@ python -m preprocess curated           # → data/processed/curated/ (documents.
 3. `status: unverified` 부록이 근거에 들어가면 답변에 "2022년 가이드북 기준, 은행에 확인" 문구를 붙인다(`scope_policy.json`의 status 규칙).
 4. `notes`가 있으면 그 문장을 답변 안내로 쓴다. 사용자가 갖고 있지 않은 책의 쪽 번호("p.172 참조")는 답변에 쓰지 않는다.
 
+## 청크와 release
+
+| 출처 | 자르는 규칙 | 청크 앞 머리말 |
+| --- | --- | --- |
+| 법령 | 조문 = 청크. `max_chars`를 넘으면 항 → 줄(호) → 문장 → `;` 순서로 나눔 | `Labor Standards Act, Article 55 (Holidays)` |
+| 가이드북 본문 | 줄(제목·소제목·문단)을 `target_chars`까지 모음. 제목 줄은 청크 끝에 남기지 않고 다음 내용과 함께 | `Financial Guidebook … > 장 > 절 > 소절` |
+| 부록·별표 문장 | 문서 = 청크 | 부록 이름 / 별표 이름 + `(unofficial summary)` |
+
+- 설정: `data/reference/chunking.json` (target 1,000자, max 1,400자). 겹치게(overlap) 자르지 않는다.
+- `status: deleted`(내용 없음)만 빼고 모두 넣는다. 범위·상태에 따른 제외는 검색 단계(`scope_policy.json`)에서 한다.
+- 청크 필드: `chunk_id`(`<doc_key>#<n>`), `corpus`, `part`/`parts`, `text`(머리말 포함), `pages`, `doc_key`, `topic`, `status`, `kind`,
+  `as_of`, `law`/`article_no`, `group`/`see_also`, `answer_notes`(가이드북·별표의 안내 문장), `related_conditions`, `translation`.
+- 한국어 짝은 청크에 넣지 않는다. release의 `documents.jsonl`에서 `doc_key`로 찾는다.
+
+```
+data/processed/releases/
+  20261127-153000/   documents.jsonl  chunks.jsonl  manifest.json  report.md
+  CURRENT            → 지금 쓰는 release id
+```
+
+- `chunks`는 새 release만 만들고 CURRENT는 건드리지 않는다. `manifest.json`에 입력 파일 해시, 설정, 개수, 점검 결과,
+  직전 CURRENT와의 차이(added / removed / changed 청크)를 남긴다.
+- 점검: doc_key 중복 없음, 청크 길이 ≤ max + header_allowance, see_also가 가리키는 group 존재, 모든 문서가 청크됨, 빈 청크 없음.
+- `promote`는 점검 실패 release와 만든 뒤 바뀐 `chunks.jsonl`을 거부한다(`--force`로만 통과). CURRENT는 임시 파일을 쓴 뒤 바꿔치기한다.
+- 법령이 개정되면: `register` → `statutes` → `chunks` → report의 차이 확인 → `promote`. 문제가 있으면 `promote <이전 id>`.
+
 ## 알려진 한계
 
 - 한국어 PDF는 줄이 단어 중간에서 바뀌기도 해서, 이어 붙인 문장에 띄어쓰기가 하나 더 들어갈 수 있다(예: "통상 근로 자"). 한국어 원문은 검증·근거용이고 답변에는 출처 조문과 쪽을 함께 표시한다.
 - 한국어 부칙은 파싱하지 않는다. 시행일은 조문 아래의 `[시행일: …]` 표기로만 판단한다.
 - 가이드북 한국어 본문은 글자 단위로 줄이 바뀌므로 한글끼리 이어지는 줄은 공백 없이 붙인다. 실제 띄어쓰기 자리에서 줄이 바뀐 경우에는 붙어 버린다(예: "수있습니다"). 제목 줄은 이 규칙에서 빠진다.
 - 가이드북 그림(주로 2022년 은행·공공 사이트 화면 캡처) 안의 글자는 읽지 않는다. 단계 설명은 그림 옆 글상자에 텍스트로 있다. 149쪽 카드사 번호표 이미지는 같은 내용인 참고자료 3과 연결해 대신한다.
+- `statute_topics.json`에 장·조 매핑이 없는 조문은 `topic: other`가 된다(시행령 영문 대부분, 최저임금법 일부: 청크 83개). `other`는 answer_topics에 없어 검색에서 빠지므로 매핑 보강이 필요하다.
 - 부록 표는 PDF 표 선이 일부만 있어 표 추출 대신 기관명 목록(`entities`)으로 행을 나눈다. 판이 바뀌면 기관명 목록과 쪽 범위를 다시 확인해야 한다.
 - 가이드북 차트의 숫자 라벨은 한국어 글꼴이라 영어 본문에서 빠진다. 통계가 2022년 기준이라 답변에 쓰지 않는 것을 전제로 둔다.
 - 가이드북 영어에 줄 끝 하이픈이 다음 단으로 넘어간 경우 5건이 남는다(`report.md`의 하이픈 잔여).

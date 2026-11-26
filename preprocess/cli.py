@@ -6,15 +6,19 @@
   check-rates [--apply]     최저임금 고시와 rates.json 대조 (--apply: 일치하면 출처·verified 기록)
   guidebook                 금융 가이드북 → data/processed/guidebook/
   curated                   별표1·2 정리 문장을 원문과 대조 → data/processed/curated/
+  chunks                    문서 → 청크, 새 release 생성 → data/processed/releases/<id>/
+  promote [ID] [--force]    release를 CURRENT로 (ID 생략 시 가장 최근, 점검 실패면 거부)
+  releases                  release 목록과 CURRENT
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
-from preprocess import curated, notices, raw_store, sources
+from preprocess import curated, notices, raw_store, release, sources
 from preprocess.guidebook import build as guidebook_build
 from preprocess.statutes import build
 
@@ -86,6 +90,38 @@ def cmd_curated(_: argparse.Namespace) -> int:
     return 1 if report["failed"] else 0
 
 
+def cmd_chunks(_: argparse.Namespace) -> int:
+    m = release.build()
+    c = m["counts"]
+    print(f"release {m['release_id']}: 문서 {c['documents']}개 → 청크 {c['chunks']}개 "
+          f"(나뉜 문서 {c['split_documents']}개, 길이 {c['length']})")
+    print(f"corpus {c['by_corpus']}")
+    failed = [k for k, v in m["checks"].items() if not v["ok"]]
+    print("점검 통과" if not failed else f"점검 실패: {failed}")
+    if m["changes"] is not None:
+        print(f"CURRENT({m['compared_to']})와 차이 {m['changes']}")
+    print(f"→ {release.RELEASES / m['release_id'] / 'report.md'}")
+    if m["ok"]:
+        print(f"확인 후: python -m preprocess promote {m['release_id']}")
+    return 0 if m["ok"] else 1
+
+
+def cmd_promote(args: argparse.Namespace) -> int:
+    before = release.current_id()
+    rid = release.promote(args.release_id, force=args.force)
+    print(f"CURRENT: {before} → {rid}")
+    return 0
+
+
+def cmd_releases(_: argparse.Namespace) -> int:
+    current = release.current_id()
+    for rid in release.list_releases():
+        m = json.loads((release.RELEASES / rid / "manifest.json").read_text(encoding="utf-8"))
+        mark = "*" if rid == current else " "
+        print(f"{mark} {rid}  청크 {m['counts']['chunks']:>4}  {'ok' if m['ok'] else '점검 실패'}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -100,6 +136,12 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("statutes").set_defaults(func=cmd_statutes)
     sub.add_parser("guidebook").set_defaults(func=cmd_guidebook)
     sub.add_parser("curated").set_defaults(func=cmd_curated)
+    sub.add_parser("chunks").set_defaults(func=cmd_chunks)
+    s = sub.add_parser("promote")
+    s.add_argument("release_id", nargs="?")
+    s.add_argument("--force", action="store_true")
+    s.set_defaults(func=cmd_promote)
+    sub.add_parser("releases").set_defaults(func=cmd_releases)
     s = sub.add_parser("check-rates")
     s.add_argument("--apply", action="store_true")
     s.set_defaults(func=cmd_check_rates)

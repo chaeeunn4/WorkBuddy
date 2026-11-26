@@ -1,0 +1,16 @@
+{
+  "description": "전처리 대상 자료 목록. kind는 파서 종류, role은 search(검색 대상) 또는 reference(근거·검증용). pair는 대조할 한국어 원문.",
+  "sources": {
+    "lsa_en": {"kind": "statute_en", "role": "search", "law": "LSA", "title": "Labor Standards Act", "pair": "lsa_ko"},
+    "lsa_ko": {"kind": "statute_ko", "role": "reference", "law": "LSA", "title": "근로기준법"},
+    "lsa_decree_en": {"kind": "statute_en", "role": "search", "law": "LSA_DECREE", "title": "Enforcement Decree of the Labor Standards Act", "pair": "lsa_decree_ko"},
+    "lsa_decree_ko": {"kind": "statute_ko", "role": "reference", "law": "LSA_DECREE", "title": "근로기준법 시행령"},
+    "mwa_en": {"kind": "statute_en", "role": "search", "law": "MWA", "title": "Minimum Wage Act"},
+    "fwa_en": {"kind": "statute_en", "role": "search", "law": "FWA", "title": "Act on the Employment of Foreign Workers"},
+    "wage_notice_2026": {"kind": "wage_notice", "role": "reference", "title": "2026년 적용 최저임금 고시"},
+    "wage_notice_2027": {"kind": "wage_notice", "role": "reference", "title": "2027년 적용 최저임금 고시"},
+    "annex_1": {"kind": "annex", "role": "reference", "title": "근로기준법 시행령 별표 1 (상시 4명 이하 사업장 적용 규정)"},
+    "annex_2": {"kind": "annex", "role": "reference", "title": "근로기준법 시행령 별표 2 (단시간근로자 근로조건 결정기준)"},
+    "guidebook": {"kind": "guidebook", "role": "search", "title": "Financial Guidebook for Foreigners in Korea (FSS)", "as_of": "2022-11-08"}
+  }
+}

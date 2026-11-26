@@ -1,0 +1,167 @@
+{
+  "description": "조문 topic 태그. 우선순위: articles(조) > ranges(조 범위) > chapters(장) > default. 시행령은 장 구분이 없어 모법(근로기준법) 장에 맞춰 조 범위로 묶는다. 범위 판단은 scope_policy.json에서 한다.",
+  "LSA": {
+    "chapters": {
+      "1": "general",
+      "2": "labor_contract",
+      "3": "wages",
+      "4": "working_hours",
+      "5": "women_minors",
+      "6": "safety_health",
+      "6-2": "workplace_harassment",
+      "7": "apprenticeship",
+      "8": "accident_compensation",
+      "9": "rules_of_employment",
+      "10": "dormitory",
+      "11": "labor_inspection",
+      "12": "penalties"
+    },
+    "articles": {
+      "23": "dismissal",
+      "24": "dismissal",
+      "25": "dismissal",
+      "26": "dismissal",
+      "27": "dismissal",
+      "28": "dismissal",
+      "29": "dismissal",
+      "30": "dismissal",
+      "31": "dismissal",
+      "32": "dismissal",
+      "33": "dismissal",
+      "34": "retirement_benefit"
+    },
+    "default": "other"
+  },
+  "LSA_DECREE": {
+    "ranges": [
+      {
+        "from": "1",
+        "to": "1",
+        "topic": "general",
+        "why": "목적"
+      },
+      {
+        "from": "2",
+        "to": "6",
+        "topic": "wages",
+        "why": "평균임금·통상임금 (법 제2조 정의, 제3장 임금과 연결)"
+      },
+      {
+        "from": "7",
+        "to": "7",
+        "topic": "general",
+        "why": "상시 4명 이하 적용 범위(별표1), 상시 근로자 수 계산"
+      },
+      {
+        "from": "8",
+        "to": "9",
+        "topic": "labor_contract",
+        "why": "근로조건 명시, 서면 교부, 단시간근로자(별표2)"
+      },
+      {
+        "from": "10",
+        "to": "15",
+        "topic": "dismissal",
+        "why": "경영상 해고 신고, 구제명령, 이행강제금"
+      },
+      {
+        "from": "17",
+        "to": "18",
+        "topic": "wages",
+        "why": "미지급 임금 지연이자"
+      },
+      {
+        "from": "19",
+        "to": "22",
+        "topic": "labor_contract",
+        "why": "사용증명서, 근로자 명부, 서류 보존"
+      },
+      {
+        "from": "23",
+        "to": "27-2",
+        "topic": "wages",
+        "why": "임금 지급, 체불사업주 명단, 휴업수당, 임금대장, 임금명세서"
+      },
+      {
+        "from": "28",
+        "to": "34",
+        "topic": "working_hours",
+        "why": "탄력·선택·재량 근로, 주휴(제30조), 연차수당, 적용 제외"
+      },
+      {
+        "from": "35",
+        "to": "43-3",
+        "topic": "women_minors",
+        "why": "취직인허증, 임산부·연소자 사용 금지 직종, 갱내근로, 임신기 근로시간"
+      },
+      {
+        "from": "44",
+        "to": "53",
+        "topic": "accident_compensation",
+        "why": "업무상 질병, 재해보상"
+      },
+      {
+        "from": "54",
+        "to": "58-2",
+        "topic": "dormitory",
+        "why": "기숙사"
+      },
+      {
+        "from": "59",
+        "to": "59-2",
+        "topic": "administration",
+        "why": "권한 위임, 민감정보 처리"
+      },
+      {
+        "from": "59-3",
+        "to": "59-3",
+        "topic": "general",
+        "why": "친족 근로자 범위(직장 내 괴롭힘 사용자 범위)"
+      },
+      {
+        "from": "60",
+        "to": "60",
+        "topic": "penalties",
+        "why": "과태료"
+      }
+    ],
+    "default": "other"
+  },
+  "MWA": {
+    "chapters": {
+      "1": "minimum_wage",
+      "2": "minimum_wage",
+      "3": "minimum_wage_setting",
+      "4": "minimum_wage_setting",
+      "5": "administration",
+      "6": "penalties"
+    },
+    "default": "other"
+  },
+  "FWA": {
+    "chapters": {
+      "1": "general",
+      "2": "employer_procedure",
+      "3": "employment_management",
+      "4": "foreign_worker_protection",
+      "5": "administration",
+      "6": "penalties"
+    },
+    "articles": {
+      "9": "labor_contract",
+      "13": "foreign_worker_insurance",
+      "15": "foreign_worker_insurance",
+      "23": "foreign_worker_insurance",
+      "14": "social_insurance",
+      "16": "wages",
+      "22": "labor_contract",
+      "22-2": "dormitory",
+      "18": "stay_permit",
+      "18-2": "stay_permit",
+      "18-3": "stay_permit",
+      "18-4": "stay_permit",
+      "25": "stay_permit"
+    },
+    "default": "other"
+  }
+}

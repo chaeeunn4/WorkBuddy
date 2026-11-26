@@ -3,7 +3,7 @@
 판정 순서
 1. 되묻기(ASK): 필수 입력 누락, 형식·범위 오류(R7 포함)
 2. 확인 요청(CHECK_NEEDED): R3 농림·축산·수산업, R4 매주 시간이 다름, R5 다음 근무일 전 퇴사,
-   R6 계약서에 주휴수당 포함 표기, 월급제
+   R6 계약서에 주휴수당 포함 표기, 월급제, R10 4명 이하 사업장의 주 40시간 초과 계약
 3. 미발생(NOT_ELIGIBLE): R1 15시간 미만, R2 결근
 4. 계산(CALCULATED): min(주 소정근로시간 / 40 * 8, 8) * 시급, 원 미만 절사
    R8 최저임금 미만이면 경고, R9 5인 미만은 결과에 영향 없음을 설명
@@ -78,6 +78,10 @@ def evaluate(inp: WeeklyHolidayInput, today: date | None = None) -> WeeklyHolida
         check_ids.append("R6")
     if inp.monthly_salary:
         check_ids.append("M1")
+    if inp.small_workplace and weekly_hours > FULL_WEEK_HOURS:
+        # 제50조 미적용이라 계약은 가능하지만, 하루 소정근로시간이 8시간을 넘을 수 있어
+        # min(시간/40*8, 8) 계산식이 맞는지 확정할 수 없다. 금액을 내지 않는다.
+        check_ids.append("R10")
     if check_ids:
         result = WeeklyHolidayResult(decision=Decision.CHECK_NEEDED, condition_ids=check_ids)
         for cid in check_ids:

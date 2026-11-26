@@ -9,7 +9,8 @@ from app.rules.models import Industry, WeeklyHolidayInput
 REQUIRED_FIELDS = ("hourly_wage", "weekly_hours", "industry", "absent_this_week")
 
 MAX_HOURLY_WAGE = 1_000_000   # 입력 실수(자릿수 오류)를 걸러 내기 위한 상한
-MAX_WEEKLY_HOURS = Decimal(40)  # 1주 소정근로시간 상한. 초과는 연장근로 혼동으로 보고 되묻기(R7)
+MAX_WEEKLY_HOURS = Decimal(40)  # 1주 소정근로시간 상한(제50조). 초과는 연장근로 혼동으로 보고 되묻기(R7)
+# 상시 4명 이하 사업장에는 제50조가 적용되지 않으므로(시행령 별표1) 40시간 초과도 오류로 보지 않는다(→ R10).
 
 
 def missing_fields(inp: WeeklyHolidayInput) -> list[str]:
@@ -51,7 +52,7 @@ def field_errors(inp: WeeklyHolidayInput) -> dict[str, str]:
             errors["weekly_hours"] = "not_number"
         elif hours <= 0:
             errors["weekly_hours"] = "not_positive"
-        elif hours > MAX_WEEKLY_HOURS:
+        elif hours > MAX_WEEKLY_HOURS and not inp.small_workplace:
             errors["weekly_hours"] = "over_40"  # R7
 
     if inp.industry is not None and to_industry(inp.industry) is None:

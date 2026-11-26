@@ -45,7 +45,7 @@ class WeeklyHolidayInput:
     leaves_before_next_workday: bool = False  # R5
     contract_includes_holiday_pay: bool = False  # R6
     monthly_salary: bool = False              # 월급제 (첫 버전 범위 밖)
-    small_workplace: bool = False             # R9 (결과에 영향 없음)
+    small_workplace: bool = False             # 상시 4명 이하. R9(계산 결과는 같음), 40시간 초과면 R10
 
 
 @dataclass

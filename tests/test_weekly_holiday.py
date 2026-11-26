@@ -155,6 +155,30 @@ def test_small_workplace_does_not_change_result():
     assert "R9" in result.condition_ids
 
 
+def test_small_workplace_over_40_hours_needs_check_without_amount():
+    # 4명 이하는 제50조 미적용 → 45시간 계약 가능. 하루 소정근로시간이 8시간을 넘을 수 있어 금액을 내지 않음
+    result = evaluate(make(small_workplace=True, weekly_hours=45))
+    assert result.decision == Decision.CHECK_NEEDED
+    assert result.condition_ids == ["R10"]
+    assert result.amount is None and result.errors == {}
+    assert "1350" in result.explanations[0]
+
+
+def test_small_workplace_exactly_40_hours_still_calculates():
+    result = evaluate(make(small_workplace=True, weekly_hours=40))
+    assert result.decision == Decision.CALCULATED and result.amount == 82_560
+
+
+def test_small_workplace_over_40_collected_with_other_checks():
+    result = evaluate(make(small_workplace=True, weekly_hours=45, industry=Industry.FISHERY))
+    assert result.condition_ids == ["R3", "R10"]
+
+
+def test_r7_tells_small_workplaces_to_say_so():
+    result = evaluate(make(weekly_hours=45))
+    assert "4 or fewer employees" in result.explanations[0]
+
+
 # ── 설명과 계산의 일치 ────────────────────────────────
 
 def test_explanation_uses_calculator_amount():

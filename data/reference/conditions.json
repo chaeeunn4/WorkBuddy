@@ -66,11 +66,11 @@
     },
     {
       "id": "R7",
-      "condition_ko": "1주 소정근로시간 40시간 초과 입력",
+      "condition_ko": "1주 소정근로시간 40시간 초과 입력 (상시 5명 이상 또는 사업장 규모 모름)",
       "decision": "ask",
-      "explanation_en": "Contractual working hours cannot be more than 40 a week. Hours above 40 are overtime. Please enter only your contractual (regular) hours.",
+      "explanation_en": "At a workplace with 5 or more employees, contractual working hours cannot be more than 40 a week. Hours above 40 are overtime. Please enter only your contractual (regular) hours. If your workplace regularly has 4 or fewer employees, please tell us.",
       "legal_basis": "근로기준법 제50조",
-      "as_of": "2026-11-22",
+      "as_of": "2026-11-27",
       "verified": false
     },
     {
@@ -89,6 +89,15 @@
       "explanation_en": "Weekly holiday allowance also applies to workplaces with fewer than 5 employees.",
       "legal_basis": "근로기준법 시행령 별표 1",
       "as_of": "2026-11-22",
+      "verified": false
+    },
+    {
+      "id": "R10",
+      "condition_ko": "상시 4명 이하 사업장 + 1주 소정근로시간 40시간 초과",
+      "decision": "check_needed",
+      "explanation_en": "At a workplace that regularly has 4 or fewer employees, the 40-hour weekly limit does not apply, so a contract above 40 hours a week can be legal. Weekly holiday allowance still applies, but its amount depends on your daily contractual hours, which can be more than 8 at such a workplace. This chatbot does not calculate it for this case. Please check with the Ministry of Employment and Labor (1350).",
+      "legal_basis": "근로기준법 제11조제2항, 같은 법 시행령 제7조 및 별표 1",
+      "as_of": "2026-11-27",
       "verified": false
     },
     {

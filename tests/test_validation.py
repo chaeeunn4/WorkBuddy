@@ -66,3 +66,8 @@ def test_industry_accepts_string_value():
 
 def test_hours_string_number_accepted():
     assert field_errors(WeeklyHolidayInput(weekly_hours="17.5")) == {}
+
+
+def test_over_40_is_error_only_outside_small_workplaces():
+    assert field_errors(WeeklyHolidayInput(weekly_hours=45))["weekly_hours"] == "over_40"
+    assert "weekly_hours" not in field_errors(WeeklyHolidayInput(weekly_hours=45, small_workplace=True))

@@ -12,7 +12,7 @@
 | `fwa_en` | 외국인근로자의 고용 등에 관한 법률 영문 | 검색 대상 (보험·정산·차별 금지 등. 체류·사업장 변경은 `stay_permit`으로 막음) |
 | `lsa_ko`, `lsa_decree_ko` | 한국어 원문 | 근거·검증용 |
 | `wage_notice_2026`, `wage_notice_2027` | 최저임금 고시 | 근거·검증용 (`rates.json` 대조) |
-| `annex_1`, `annex_2` | 시행령 별표 1·2 | 근거·검증용 (사람이 번역한 고정 문장으로 반영, 다음 커밋) |
+| `annex_1`, `annex_2` | 시행령 별표 1·2 | 근거·검증용. 필요한 내용만 사람이 확인한 영어 문장(`curated_notes.json`)으로 검색 대상에 넣음 |
 | `guidebook` | 금융 가이드북 | 검색 대상 (영어 본문 + 한국어 짝) |
 
 범위 판단은 전처리에서 하지 않는다. 조문을 모두 넣고 `topic`(`statute_topics.json`)과 `status`만 붙인다.
@@ -53,9 +53,33 @@ python -m preprocess check-rates --apply   # 일치하면 rates.json에 고시 �
 
 python -m preprocess register guidebook "C:\경로\Financial guide book for foreigners in Korea_English.pdf"
 python -m preprocess guidebook         # → data/processed/guidebook/ (documents.jsonl, report.md)
+
+python -m preprocess register annex_1 "C:\경로\[별표 1] 상시 4명 이하의 근로자를 사용하는 사업 또는 사업장에 적용하는 법 규정(제7조 관련).pdf"
+python -m preprocess register annex_2 "C:\경로\[별표 2] 단시간근로자의 근로조건 결정기준 등에 관한 사항(제9조제1항 관련).pdf"
+python -m preprocess curated           # → data/processed/curated/ (documents.jsonl, report.md), 대조 실패 시 종료 코드 1
 ```
 
 법령이 개정되면 새 PDF를 같은 source로 `register`한 뒤 `statutes`를 다시 실행한다. 같은 파일은 다시 등록되지 않는다.
+
+## 별표1·2 정리 문장
+
+별표는 공식 영어판이 없다. PDF를 통째로 번역하지 않고, 서비스 범위(`LABOR_QA`의 answer_topics)에 필요한
+내용만 9문장으로 정리했다(`data/reference/curated_notes.json`, 비공식 번역).
+
+| 별표 | 문장 | 뺀 것 |
+| --- | --- | --- |
+| 별표1 (상시 4명 이하) | 주휴(제55조제1항) 적용 / 서면 근로조건·임금 지급·휴게 적용 / 목록에 없는 제50·53·56·60조 미적용 | 여성·소년, 안전보건, 재해보상, 근로감독, 벌칙 |
+| 별표2 (단시간근로자) | 1일 소정근로시간 계산 / 시간급 원칙·일급 통상임금 / 주휴 / 연차(시간 단위) / 서면 계약 / 초과근로는 합의 시에만 | 생리·출산휴가, 취업규칙, 기간제법 가산임금 세부 |
+
+| 대조 (`checks`) | 내용 |
+| --- | --- |
+| `contains` | 원문에 이 구절이 있어야 함. 공백·줄바꿈은 무시(PDF의 "통상 근로\n자" 대응). 없으면 `source_ko` 전체로 대조 |
+| `listed` / `not_listed` | 별표1 목록에 이 조가 있어야 / 없어야 함. `제A조부터 제B조까지` 범위를 펼쳐 비교 |
+| 개정일 | 별표 머리 `<개정 YYYY. M. D.>`가 `annexes[*].revised`와 같아야 함 |
+
+대조에 실패한 문장은 문서로 내보내지 않는다. 별표가 개정되면 새 PDF를 `register`하고 `curated`를 다시 돌려 확인한다.
+문장을 사람이 확인하면 `reviewed_by`·`reviewed_at`을 채운다. 그 전에는 `status: unreviewed`(검색 제외),
+채우면 `curated`(답변에 "비공식 번역" 표시).
 
 ## 금융 가이드북
 

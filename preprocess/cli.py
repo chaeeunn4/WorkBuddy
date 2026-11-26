@@ -5,6 +5,7 @@
   statutes                  법령 파싱 + 한·영 대조 → data/processed/statutes/
   check-rates [--apply]     최저임금 고시와 rates.json 대조 (--apply: 일치하면 출처·verified 기록)
   guidebook                 금융 가이드북 → data/processed/guidebook/
+  curated                   별표1·2 정리 문장을 원문과 대조 → data/processed/curated/
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from preprocess import notices, raw_store, sources
+from preprocess import curated, notices, raw_store, sources
 from preprocess.guidebook import build as guidebook_build
 from preprocess.statutes import build
 
@@ -72,6 +73,19 @@ def cmd_guidebook(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_curated(_: argparse.Namespace) -> int:
+    report = curated.build()
+    for sid, a in report["annexes"].items():
+        state = "미등록" if not a["registered"] else ("일치" if a["revised_ok"] else "불일치")
+        print(f"{sid}: 개정일 {a['revised_found']} → {state}")
+    print(f"문서 {report['documents']}개, 대조 실패 {len(report['failed'])}개 {report['failed'] or ''}")
+    if not report["reviewed_by"]:
+        print("검토 전: 문장을 확인한 뒤 curated_notes.json의 reviewed_by·reviewed_at을 채우세요 "
+              "(그 전까지 status=unreviewed, 검색에서 제외).")
+    print(f"→ {curated.OUT_DIR / 'report.md'}")
+    return 1 if report["failed"] else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -85,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(func=cmd_register)
     sub.add_parser("statutes").set_defaults(func=cmd_statutes)
     sub.add_parser("guidebook").set_defaults(func=cmd_guidebook)
+    sub.add_parser("curated").set_defaults(func=cmd_curated)
     s = sub.add_parser("check-rates")
     s.add_argument("--apply", action="store_true")
     s.set_defaults(func=cmd_check_rates)

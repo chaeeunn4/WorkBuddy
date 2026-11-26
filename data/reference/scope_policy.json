@@ -41,6 +41,8 @@
     "amended_pending": "answer_en_with_pending_notice",
     "stale": "answer_from_korean_original",
     "unverified": "answer_en_with_as_of",
+    "curated": "answer_en_with_unofficial_translation_notice",
+    "unreviewed": "exclude",
     "unmatched": "exclude",
     "deleted": "exclude"
   }

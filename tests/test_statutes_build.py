@@ -83,3 +83,28 @@ def test_compare_rules():
     assert status == "stale" and "2026-09-01" in detail["reason"]
     status, detail = compare.decide(Art("116"), "2026-08-20", ko)
     assert status == "amended_pending" and detail["pending_scope"] == "partial"
+
+
+def test_topic_ranges_for_decree_without_chapters():
+    from preprocess.statutes import topics
+    table = {"LSA_DECREE": {"ranges": [{"from": "2", "to": "6", "topic": "wages"},
+                                       {"from": "23", "to": "27-2", "topic": "wages"},
+                                       {"from": "28", "to": "34", "topic": "working_hours"}],
+                            "articles": {"30": "special"}, "default": "other"}}
+    assert topics.topic_for("LSA_DECREE", "6", None, table) == "wages"
+    assert topics.topic_for("LSA_DECREE", "23-5", None, table) == "wages"       # 가지 조문 포함
+    assert topics.topic_for("LSA_DECREE", "27-2", None, table) == "wages"
+    assert topics.topic_for("LSA_DECREE", "27-3", None, table) == "other"       # 끝 범위 밖
+    assert topics.topic_for("LSA_DECREE", "30", None, table) == "special"       # 조 지정이 우선
+    assert topics.topic_for("LSA_DECREE", "35", None, table) == "other"
+
+
+def test_repository_topics_leave_no_live_article_as_other():
+    import json
+    from preprocess import settings
+    from preprocess.statutes import topics
+    table = topics.load()
+    for law in ("LSA_DECREE",):
+        for no in ["1", "2", "6", "7", "7-2", "8-2", "10", "17", "19", "23-5", "27-2", "28-2", "34",
+                   "35", "43-3", "44", "53", "54", "58-2", "59", "59-2", "59-3", "60"]:
+            assert topics.topic_for(law, no, None, table) != "other", no

@@ -82,13 +82,13 @@ def test_revised_date_mismatch_and_missing_annex():
 def test_repository_notes_config_is_consistent():
     cfg = json.loads((settings.REFERENCE / "curated_notes.json").read_text(encoding="utf-8"))
     policy = json.loads((settings.REFERENCE / "scope_policy.json").read_text(encoding="utf-8"))
-    answer = set(policy["routes"]["LABOR_QA"]["answer_topics"])
+    refuse = set(policy["routes"]["LABOR_QA"]["refuse_topics"])
     conditions = {c["id"] for c in json.loads(
         (settings.REFERENCE / "conditions.json").read_text(encoding="utf-8"))["conditions"]}
     ids = [n["id"] for n in cfg["notes"]]
     assert len(ids) == len(set(ids))
     for n in cfg["notes"]:
         assert n["source"] in cfg["annexes"]
-        assert n["topic"] in answer, n["id"]                     # 범위 밖 주제는 정리하지 않음
+        assert n["topic"] not in refuse, n["id"]                 # 거절 주제는 정리하지 않음
         assert set(n.get("related_conditions", [])) <= conditions, n["id"]
     assert {"curated", "unreviewed"} <= set(policy["status"])

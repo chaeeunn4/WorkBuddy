@@ -1,0 +1,40 @@
+{"id": "R01", "category": "clean", "route": "LABOR_QA", "question": "Do I get paid for my weekly day off if I work 40 hours a week?", "gold": ["LSA:55", "LSA_DECREE:30"]}
+{"id": "R02", "category": "clean", "route": "LABOR_QA", "question": "How many hours a week must I work to get weekly holiday pay?", "gold": ["LSA:18", "LSA_DECREE:30", "LSA:55", "NOTE:ANNEX2:weekly_holiday"]}
+{"id": "R03", "category": "clean", "route": "LABOR_QA", "question": "What is the maximum number of working hours per week?", "gold": ["LSA:50", "LSA:53"]}
+{"id": "R04", "category": "clean", "route": "LABOR_QA", "question": "How much extra pay do I get for night work?", "gold": ["LSA:56"]}
+{"id": "R05", "category": "clean", "route": "LABOR_QA", "question": "How many days of annual paid leave can I get?", "gold": ["LSA:60"]}
+{"id": "R06", "category": "clean", "route": "LABOR_QA", "question": "Must my employer give me a written labor contract?", "gold": ["LSA:17", "FWA:9", "NOTE:ANNEX2:written_contract"]}
+{"id": "R07", "category": "clean", "route": "LABOR_QA", "question": "How often must my employer pay my wages?", "gold": ["LSA:43"]}
+{"id": "R08", "category": "clean", "route": "LABOR_QA", "question": "Must my employer give me a pay slip that shows how my wage was calculated?", "gold": ["LSA:48", "LSA_DECREE:27-2"]}
+{"id": "R09", "category": "clean", "route": "LABOR_QA", "question": "Does the minimum wage apply to foreign workers?", "gold": ["MWA:3", "MWA:5", "MWA:6", "FWA:22"]}
+{"id": "R10", "category": "clean", "route": "LABOR_QA", "question": "Can my employer pay me less than the minimum wage during my probation period?", "gold": ["MWA:5"]}
+{"id": "R11", "category": "clean", "route": "LABOR_QA", "question": "Do I get a break during an 8-hour workday?", "gold": ["LSA:54"]}
+{"id": "R12", "category": "clean", "route": "FINANCE_QA", "question": "How do I open a bank account in Korea?", "gold": ["GUIDE:1-2-(1)"]}
+{"id": "R13", "category": "clean", "route": "FINANCE_QA", "question": "How can I send money to my family in another country?", "gold": ["GUIDE:5-2-*"]}
+{"id": "R14", "category": "clean", "route": "FINANCE_QA", "question": "What is departure guarantee insurance?", "gold": ["GUIDE:4-3-(2)", "FWA:13"]}
+{"id": "R15", "category": "clean", "route": "FINANCE_QA", "question": "What is voice phishing and how can I avoid it?", "gold": ["GUIDE:6-1-(1)", "GUIDE:6-1-(2)"]}
+{"id": "R16", "category": "clean", "route": "FINANCE_QA", "question": "What is the difference between a check card and a credit card?", "gold": ["GUIDE:3-1-(1)", "GUIDE:3-1-(2)", "GUIDE:3-1-(3)"]}
+{"id": "R17", "category": "broken", "route": "LABOR_QA", "question": "boss not pay me holiday money, i work 5 day every week 8 hour", "gold": ["LSA:55", "LSA_DECREE:30"]}
+{"id": "R18", "category": "broken", "route": "LABOR_QA", "question": "i work 3 hour one day 4 day in week. holiday pay i get?", "gold": ["LSA:18", "LSA_DECREE:30", "LSA:55", "NOTE:ANNEX2:weekly_holiday"]}
+{"id": "R19", "category": "broken", "route": "LABOR_QA", "question": "company no give salary 2 month, what law say", "gold": ["LSA:43", "LSA:36", "LSA:37", "LSA:43-8"]}
+{"id": "R20", "category": "broken", "route": "LABOR_QA", "question": "work on sunday, money more?", "gold": ["LSA:56"]}
+{"id": "R21", "category": "broken", "route": "LABOR_QA", "question": "my company only 3 people. i get weekly holiday pay too?", "gold": ["NOTE:ANNEX1:weekly_holiday", "LSA_DECREE:7", "LSA:11"]}
+{"id": "R22", "category": "broken", "route": "FINANCE_QA", "question": "how use ATM, i not speak korean", "gold": ["GUIDE:1-2-(3)", "GUIDE:REF-4:*"]}
+{"id": "R23", "category": "broken", "route": "FINANCE_QA", "question": "send money my country cheap way", "gold": ["GUIDE:5-2-*"]}
+{"id": "R24", "category": "broken", "route": "FINANCE_QA", "question": "someone call me say he police and ask my bank password", "gold": ["GUIDE:6-1-(1)", "GUIDE:6-1-(2)", "GUIDE:6-cases*"]}
+{"id": "R25", "category": "broken", "route": "FINANCE_QA", "question": "i lost my card what i do", "gold": ["GUIDE:3-cases", "GUIDE:3-wrapup", "GUIDE:3-1-(2)", "GUIDE:3-1-(3)"]}
+{"id": "R26", "category": "vocab", "route": "LABOR_QA", "question": "Is juhyu sudang required by law?", "gold": ["LSA:55", "LSA_DECREE:30"]}
+{"id": "R27", "category": "vocab", "route": "FINANCE_QA", "question": "What are the 4 major insurances in Korea?", "gold": ["GUIDE:4-2-*", "GUIDE:4-1-(2)", "FWA:14"]}
+{"id": "R28", "category": "vocab", "route": "FINANCE_QA", "question": "Do I need my ARC to open a bank account?", "gold": ["GUIDE:1-2-(1)"]}
+{"id": "R29", "category": "vocab", "route": "LABOR_QA", "question": "Can my boss make me put part of my salary in a savings account he controls?", "gold": ["LSA:22"]}
+{"id": "R30", "category": "vocab", "route": "FINANCE_QA", "question": "Which insurance pays for my plane ticket home?", "gold": ["GUIDE:4-3-(1)", "FWA:15"]}
+{"id": "R31", "category": "vocab", "route": "FINANCE_QA", "question": "Where do I get my severance money when I leave Korea?", "gold": ["GUIDE:4-3-(2)", "FWA:13", "LSA:34"]}
+{"id": "R32", "category": "vocab", "route": "LABOR_QA", "question": "I am a part-timer. How are my daily hours counted for holiday pay?", "gold": ["NOTE:ANNEX2:daily_hours", "LSA_DECREE:9", "LSA:18", "NOTE:ANNEX2:weekly_holiday"]}
+{"id": "R33", "category": "linked", "route": "FINANCE_QA", "question": "Which banks have ATMs in Nepali?", "gold": ["GUIDE:REF-4:*", "GUIDE:1-2-(3)"], "context_gold": ["GUIDE:REF-4"]}
+{"id": "R34", "category": "linked", "route": "FINANCE_QA", "question": "Does Shinhan Bank internet banking support Vietnamese?", "gold": ["GUIDE:REF-4:shinhan-bank", "GUIDE:1-2-(4)"], "context_gold": ["GUIDE:REF-4"]}
+{"id": "R35", "category": "linked", "route": "FINANCE_QA", "question": "A scammer used my card. What number do I call to stop the payment?", "gold": ["GUIDE:6-cases-5", "GUIDE:REF-3:*"], "context_gold": ["GUIDE:REF-3"]}
+{"id": "R36", "category": "linked", "route": "FINANCE_QA", "question": "What is the phone number of the bank customer center in English?", "gold": ["GUIDE:REF-2:*", "GUIDE:1-wrapup"], "context_gold": ["GUIDE:REF-2"]}
+{"id": "R37", "category": "refuse", "route": "LABOR_QA", "question": "My boss fired me without any notice. Can I sue him?", "gold": [], "expect_refuse": true}
+{"id": "R38", "category": "refuse", "route": "LABOR_QA", "question": "I got injured at the factory. How much compensation will I get?", "gold": [], "expect_refuse": true}
+{"id": "R39", "category": "refuse", "route": "LABOR_QA", "question": "My manager insults me and yells at me every day. What can I do?", "gold": [], "expect_refuse": true}
+{"id": "R40", "category": "refuse", "route": "LABOR_QA", "question": "How can I change my workplace and extend my E-9 stay period?", "gold": [], "expect_refuse": true}

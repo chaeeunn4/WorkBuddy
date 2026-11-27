@@ -1,5 +1,7 @@
 {
-  "description": "검색 단계 정책 (초안). 검색은 topic으로 미리 거르지 않는다(RAG 성능은 거르지 않은 검색으로 평가). 검색된 근거 중 refuse_topics는 답변 근거에서 빼고, 상위 결과가 대부분 refuse_topics면 라우터를 놓친 범위 밖 질문으로 보고 거절 안내로 돌린다(라우터 다음의 두 번째 안전장치). status는 내용의 정확성 문제라 topic과 별개로 항상 적용한다.",
+  "description": "검색 단계 정책 (초안). 검색은 topic으로 미리 거르지 않는다(RAG 성능은 거르지 않은 검색으로 평가). 검색된 근거 중 refuse_topics는 답변 근거에서 빼고, 상위 결과가 대부분 refuse_topics면 라우터를 놓친 범위 밖 질문으로 보고 거절 안내로 돌린다(라우터 다음의 두 번째 안전장치). status는 내용의 정확성 문제라 topic과 별개로 항상 적용한다. top_k: 검색에서 보는 상위 문서 수. refuse_share: 그중 거절 topic 비율이 이 값 이상이면 거절.",
+  "top_k": 5,
+  "refuse_share": 0.6,
   "routes": {
     "LABOR_QA": {
       "refuse_topics": [

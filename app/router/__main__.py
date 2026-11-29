@@ -67,6 +67,7 @@ def cmd_eval(args) -> int:
         tau = None
         if args.set == "dev":
             tau = new_taus[model] = evaluate.choose_tau(questions, runs)
+            print(f"  τ 계산값 {evaluate.raw_tau(questions, runs)} → 하한 {evaluate.TAU_FLOOR} 적용 {tau}")
         elif model in taus:
             tau = taus[model]["tau"]
             if taus[model].get("labels_version") != labels.version:
@@ -111,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--models", required=True)
     s.add_argument("--set", default="dev")
     s.add_argument("--runs", type=int, default=3)
-    s.add_argument("--workers", type=int, default=4)
+    s.add_argument("--workers", type=int, default=2)
     s.set_defaults(func=cmd_eval)
     s = sub.add_parser("tune")
     s.add_argument("file")

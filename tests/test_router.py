@@ -3,12 +3,17 @@ import json
 import pytest
 
 from app.retrieval import config
-from app.router import evaluate
+from app.router import client, evaluate
 from app.router.client import GatewayRouter, RouteResult, RouterError, is_decision_model, parse_chat, parse_decision
 from app.router.labels import IN_SCOPE, LABELS, load_labels
 from app.router.policy import decide
 
 LABELSET = load_labels()
+
+
+@pytest.fixture(autouse=True)
+def no_rate_limit(monkeypatch):
+    monkeypatch.setattr(client, "_LIMITER", client.RateLimiter(0))
 SETTINGS = config.Settings(api_key="k", base_url="https://gw.example/v1/gateway", embed_model="m")
 
 
@@ -40,13 +45,15 @@ def test_parse_decision_openai_shape_without_confidence_uses_probability():
     r = parse_decision(data, "gpt-6-luna-decisions")
     assert r.label == "CALC" and r.confidence == 0.9 and r.cost == 0.00002
 
+
 def test_parse_decision_probabilities_as_list():
-    data = {"answers": [{"type": "choice", "name": "route", "choice": "LABOR_QA", "confidence": 0.8,
+    data = {"answers": [{"type": "choice", "name": "route", "value": "LABOR_QA",
                          "probabilities": [{"value": "LABOR_QA", "probability": 0.8},
                                            {"value": "CALC", "probability": 0.2}]}]}
     r = parse_decision(data, "gpt-6-luna-decisions")
     assert r.probabilities == {"LABOR_QA": 0.8, "CALC": 0.2} and r.confidence == 0.8
-    
+
+
 def test_parse_decision_refusal_and_unknown():
     assert parse_decision({"answers": {"route": {"type": "refusal"}}}, "m").status == "refusal"
     bad = parse_decision({"answers": {"route": {"type": "choice", "choice": "VISA"}}}, "m")
@@ -132,6 +139,32 @@ def test_http_error_becomes_error_result(monkeypatch):
     assert res.status == "error" and "400" in res.error
 
 
+def test_429_waits_retry_after_then_succeeds(monkeypatch):
+    import httpx
+    waits = []
+    r429 = FakeResponse(429, {})
+    r429.headers = {"retry-after": "3"}
+    responses = iter([r429, FakeResponse(200, {"answers": {"route": {"type": "choice", "choice": "CALC"}}})])
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: next(responses))
+    monkeypatch.setattr("time.sleep", waits.append)
+    res = GatewayRouter("jev-1.14.0", LABELSET, settings=SETTINGS, fmt="jev").classify("q")
+    assert res.label == "CALC" and waits == [3.0]
+
+
+def test_rate_limiter_spaces_requests(monkeypatch):
+    slept = []
+    monkeypatch.setattr("time.sleep", slept.append)
+    lim = client.RateLimiter(120)                       # 0.5초 간격
+    for _ in range(3):
+        lim.wait()
+    assert len(slept) == 2 and all(0.4 < s <= 1.0 for s in slept)
+
+
+def test_parse_chat_without_json_keeps_text():
+    r = parse_chat({"choices": [{"message": {"content": "Let me calculate: 25 hours..."}}]}, "x")
+    assert r.status == "error" and "Let me calculate" in r.error
+
+
 def test_missing_key():
     with pytest.raises(RouterError):
         GatewayRouter("jev-1.14.0", LABELSET, settings=config.Settings(api_key=None, base_url="u", embed_model="m"))
@@ -198,9 +231,14 @@ def test_metrics_counts():
 def test_choose_tau_lowest_value_without_wrong_direct():
     results = [[d("CALC", .95)], [d("CALC", .6)], [d("OUT_OF_SCOPE", .2)], [d("FINANCE_QA", .7)]]
     # B(LABOR)를 CALC로 0.6에 틀림 → 0.6보다 큰 맞은 값 중 가장 낮은 0.7
-    assert evaluate.choose_tau(QS, results) == 0.7
-    assert evaluate.choose_tau(QS[:1], [[d("CALC", .3)]]) == 0.0
-    assert evaluate.choose_tau(QS[1:2], [[d("CALC", .99)]]) == evaluate.NEVER
+    assert evaluate.raw_tau(QS, results) == 0.7
+    assert evaluate.raw_tau(QS[:1], [[d("CALC", .3)]]) == 0.0
+    assert evaluate.raw_tau(QS[1:2], [[d("CALC", .99)]]) == evaluate.NEVER
+
+
+def test_choose_tau_applies_floor():
+    assert evaluate.choose_tau(QS[:1], [[d("CALC", .3)]]) == evaluate.TAU_FLOOR == 0.7
+    assert evaluate.choose_tau(QS, [[d("CALC", .95)], [d("CALC", .8)], [d("OUT_OF_SCOPE")], [d("FINANCE_QA", .9)]]) == 0.9
 
 
 def test_run_collects_all_runs_and_survives_exceptions():

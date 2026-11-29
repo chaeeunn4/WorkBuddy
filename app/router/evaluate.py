@@ -13,7 +13,8 @@
     critical        범위 밖 질문을 다른 경로로 보낸 수 (치명 오류)
     representative  설계서 대표 질문(type=representative)을 모두 맞혔는지
     consistency     runs번 모두 성공하고 라벨이 같은 질문 비율
-τ (개발 세트에서 정함): 모든 실행 결과에서, 범위 안 경로로 바로 진행했는데 틀린 결과가 하나도 없게 하는 가장 낮은 값
+τ (개발 세트에서 정함): 모든 실행 결과에서, 범위 안 경로로 바로 진행했는데 틀린 결과가 하나도 없게 하는 가장 낮은 값.
+    단 하한 TAU_FLOOR(0.7)보다 낮으면 0.7을 쓴다 (개발 세트가 쉬워서 τ가 0이 되는 것을 막음)
 τ 적용 후 (대표 결과): direct_rate, direct_accuracy, out_to_choices
 """
 
@@ -36,6 +37,7 @@ SETS = {"test": EVAL / "router_test.jsonl", "dev": EVAL / "router_dev.jsonl"}
 RESULTS_DIR = EVAL / "results"
 TAU_PATH = RESULTS_DIR / "router-tau.json"
 NEVER = 1.01                      # 이 τ면 범위 안은 항상 선택지
+TAU_FLOOR = 0.7                   # τ 하한. 개발 세트에서 틀린 결과가 없어도 이보다 낮은 확신도는 선택지로
 
 
 def load_questions(name_or_path: str | Path = "test") -> list[dict]:
@@ -98,8 +100,13 @@ def _rate(values: list[bool]) -> float | None:
     return round(sum(values) / len(values), 3) if values else None
 
 
-def choose_tau(questions: list[dict], results: list[list[dict]]) -> float:
-    """바로 진행한 범위 안 결과가 모두 맞는 가장 낮은 τ (개발 세트의 모든 실행)."""
+def choose_tau(questions: list[dict], results: list[list[dict]], floor: float = TAU_FLOOR) -> float:
+    """바로 진행한 범위 안 결과가 모두 맞는 가장 낮은 τ (개발 세트의 모든 실행). 단 floor보다 낮지 않게."""
+    return max(raw_tau(questions, results), floor)
+
+
+def raw_tau(questions: list[dict], results: list[list[dict]]) -> float:
+    """하한을 적용하기 전의 τ (기록용)."""
     wrong, right = [], []
     for q, rs in zip(questions, results):
         for r in rs:

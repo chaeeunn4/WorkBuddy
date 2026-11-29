@@ -31,3 +31,12 @@ python -m app.api --reload         # http://127.0.0.1:8000/api/docs 에서 직�
 1. `slots`는 응답에 올 때마다 sessionStorage에 덮어쓴다 (탭을 닫으면 사라짐)
 2. 다음 `/api/chat`, `/api/calc` 요청에 그대로 붙여 보낸다
 3. 서버는 받은 슬롯을 다시 검사한다 (모르는 항목·상태는 버림). 확인됨 값만 계산기에 들어간다
+
+## 후속 질문 (history)
+
+`/api/chat`에 `history: [{"role": "user"|"bot", "text": "..."}]`(최근 최대 12개, 브라우저가 sessionStorage에서 만듦)를 보내면,
+서버가 `app/answer/condense.py`로 질문을 혼자 읽혀도 뜻이 통하게 바꿔 쓴 뒤(gpt-6-luna, 기록이 있을 때만 1회) 라우터·검색·답변에 씁니다.
+
+- 바뀌었으면 응답에 `understood_as`가 오고, 화면은 사용자 말풍선 아래 "Understood as: …"로 보여 줍니다
+- 계산 값 추출은 바꿔 쓴 질문이 아니라 사용자가 이번에 쓴 문장에서만 합니다 (앞 대화의 값은 이미 slots에 있음)
+- 실패하면 원래 문장으로 계속 진행합니다. 서버는 기록을 저장하지 않습니다

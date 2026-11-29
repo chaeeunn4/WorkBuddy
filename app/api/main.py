@@ -8,7 +8,7 @@
 - route: 선택지에서 사용자가 고른 경로 (라우터를 건너뜀)
 - 사용자 메시지와 값은 로그에 남기지 않는다 (오류 로그에도 넣지 않음)
 
-실행: uvicorn app.api.main:app --reload   (또는 python -m app.api)
+실행: python -m app.api [--reload] [--demo]   (--demo: LLM 없이 화면 확인용 가짜 응답)
 """
 
 from __future__ import annotations
@@ -30,11 +30,18 @@ MAX_MESSAGE = 1000                     # 글자 수 상한 (너무 긴 입력은
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
 
 
+class Turn(BaseModel):
+    role: Literal["user", "bot"]
+    text: str = Field(max_length=2000)
+
+
 class ChatIn(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_MESSAGE)
     slots: dict[str, Any] | None = Field(None, description="이전 응답의 slots를 그대로. 처음엔 보내지 않음")
     route: Literal["CALC", "LABOR_QA", "FINANCE_QA"] | None = Field(
         None, description="선택지(choices)에서 사용자가 고른 경로. 처음 질문에는 보내지 않음")
+    history: list[Turn] | None = Field(None, max_length=12,
+                                       description="최근 대화 (브라우저 보관). 후속 질문을 독립 질문으로 바꾸는 데만 씀")
 
 
 class CalcIn(BaseModel):
@@ -82,7 +89,8 @@ def create_app(pipeline_factory: Callable[[], Any] = default_pipeline) -> FastAP
     @app.post("/api/chat")
     def chat(body: ChatIn):
         try:
-            reply = pipeline().ask(body.message.strip(), slots=body.slots, route=body.route)
+            reply = pipeline().ask(body.message.strip(), slots=body.slots, route=body.route,
+                                   history=[t.model_dump() for t in body.history or []])
         except ValueError as e:
             raise HTTPException(status_code=422, detail=str(e))
         return reply_json(reply, phrases())
@@ -98,4 +106,10 @@ def create_app(pipeline_factory: Callable[[], Any] = default_pipeline) -> FastAP
     return app
 
 
-app = create_app()
+def demo_pipeline():
+    from app.api.demo import DemoPipeline
+
+    return DemoPipeline()
+
+
+app = create_app(demo_pipeline if os.getenv("WORKBUDDY_DEMO") == "1" else default_pipeline)

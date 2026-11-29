@@ -22,8 +22,8 @@ class FakePipeline(Pipeline):
         self.phrases = load_phrases()
         self.calls = []
 
-    def ask(self, question, slots=None, route=None):
-        self.calls.append({"question": question, "slots": slots, "route": route})
+    def ask(self, question, slots=None, route=None, history=None):
+        self.calls.append({"question": question, "slots": slots, "route": route, "history": history})
         if route == "CALC" or question.startswith("calc"):
             merged = S.merge(slots, {"hourly_wage": 10320, "weekly_hours": 40})
             from app.calc.reply import confirm_form
@@ -110,3 +110,39 @@ def test_pipeline_rejects_unknown_route():
     p = Pipeline.__new__(Pipeline)
     with pytest.raises(ValueError):
         Pipeline.ask(p, "x", route="OUT_OF_SCOPE")
+
+
+def test_answer_parts_split_notice_and_guide():
+    from app.api.serialize import answer_parts
+    p = load_phrases()
+    low = Answer(model="m", status="ok", answer="", low_evidence=True, general_info="General words.")
+    parts = answer_parts(low, "FINANCE_QA", p)
+    assert parts["notice"] == p["insufficient"] and parts["general_info"] == "General words."
+    assert parts["contact"] == p["contacts"]["FINANCE_QA"] and parts["guide"] is None
+    elig = Answer(model="m", status="ok", answer="Yes [1].", eligibility_question=True, eligible="unclear")
+    parts = answer_parts(elig, "LABOR_QA", p)
+    assert parts["notice"] is None and parts["guide"] == p["eligibility_guide"]
+    elig.eligible = "no"
+    assert answer_parts(elig, "LABOR_QA", p)["guide"] is None
+
+
+def test_web_page_is_served(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "WorkBuddy" in r.text
+    assert client.get("/app.js").status_code == 200
+
+
+def test_demo_pipeline_flow():
+    from app.api.demo import DemoPipeline
+    c = TestClient(create_app(DemoPipeline), raise_server_exceptions=False)
+    r = c.post("/api/chat", json={"message": "8 hours a day, 5 days a week, factory, 10320 won. How much?"}).json()
+    assert r["kind"] == "confirm" and r["slots"]["weekly_hours"]["value"] == 40
+    assert c.post("/api/chat", json={"message": "Can I sue my boss?"}).json()["kind"] == "out"
+
+
+def test_history_is_validated_and_passed(client):
+    h = [{"role": "user", "text": "How much?"}, {"role": "bot", "text": "82,560 won."}]
+    r = client.post("/api/chat", json={"message": "holiday?", "history": h})
+    assert r.status_code == 200 and client.fake.calls[-1]["history"] == h
+    assert client.post("/api/chat", json={"message": "x", "history": [{"role": "system", "text": "hi"}]}).status_code == 422
+    assert client.post("/api/chat", json={"message": "x", "history": [h[0]] * 13}).status_code == 422

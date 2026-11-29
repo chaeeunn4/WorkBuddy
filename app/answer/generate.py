@@ -1,7 +1,8 @@
 """질문 + 출처 → 답변 (모델 JSON) → 고정 문장을 붙인 최종 답변.
 
 근거 부족(low_evidence) = 검색 상위 1개 유사도 < θ  또는  모델이 evidence: insufficient
-근거 부족이면 일반 정보 앞에 고정 문장을 붙이고 상담처를 안내한다. 자격 질문이면 금액 입력 안내를 붙인다.
+근거 부족이면 고정 문장(일반 정보가 있으면 '일반 정보' 표시까지)을 붙이고 상담처를 안내한다.
+자격 질문이고 모델이 대상이 아니라고(eligible: no) 판단하지 않았으면 금액 입력 안내를 붙인다.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ class Answer:
     evidence: str = "sufficient"
     general_info: str = ""
     eligibility_question: bool = False
+    eligible: str = "unclear"                 # yes | no | unclear (자격 질문일 때 모델 판단)
     low_evidence: bool = False
     low_reasons: list[str] = field(default_factory=list)   # similarity | model
     invalid_citations: list[int] = field(default_factory=list)
@@ -52,8 +54,13 @@ class Answer:
 
 
 def general_info_has_numbers(text: str) -> bool:
-    """일반 정보에 금액·날짜·비율 같은 숫자가 있는가 (E-9 같은 비자 이름은 뺌)."""
-    return bool(re.search(r"\d", _VISA.sub("", text or "")))
+    """일반 정보에 금액·날짜·비율 같은 숫자가 있는가 (E-9 같은 비자 이름과 [1] 같은 인용 번호는 뺌)."""
+    return bool(re.search(r"\d", _VISA.sub("", CITE.sub("", text or ""))))
+
+
+def _eligible(v) -> str:
+    v = str(v or "").strip().lower()
+    return v if v in ("yes", "no") else "unclear"
 
 
 def parse_answer(content: str, model: str, n_sources: int) -> Answer:
@@ -75,6 +82,7 @@ def parse_answer(content: str, model: str, n_sources: int) -> Answer:
         evidence="insufficient" if evidence.startswith("insuff") else "sufficient",
         general_info=(obj.get("general_info") or "").strip(),
         eligibility_question=bool(obj.get("eligibility_question")),
+        eligible=_eligible(obj.get("eligible")),
         invalid_citations=[n for n in every if not 1 <= n <= n_sources],
         used_sources=[n for n in every if 1 <= n <= n_sources], raw=content[:2000])
 
@@ -91,11 +99,11 @@ def finalize(ans: Answer, route: str, top_score: float | None, theta: float | No
     parts = [ans.answer] if ans.answer else []
     if ans.low_evidence:
         block = phrases["insufficient"]
-        if ans.general_info:
-            block += "\n" + ans.general_info
+        if ans.general_info:                    # 일반 정보가 있을 때만 '일반 정보입니다' 표시
+            block += " " + phrases["general_info_label"] + "\n" + ans.general_info
         parts.append(block)
         parts.append(phrases["contacts"].get(route, phrases["contacts"]["LABOR_QA"]))
-    if ans.eligibility_question:
+    if ans.eligibility_question and ans.eligible != "no":   # 대상이 아니면 금액 입력을 안내하지 않음
         parts.append(phrases["eligibility_guide"])
     ans.final = "\n\n".join(p for p in parts if p)
     return ans
@@ -106,7 +114,7 @@ ChatFn = Callable[..., ChatResult]
 
 def generate(model: str, question: str, route: str, sources: list[Source], top_score: float | None,
              theta: float | None, phrases: dict | None = None, chat_fn: ChatFn = chat,
-             max_tokens: int = 4000) -> Answer:
+             max_tokens: int = 1500) -> Answer:
     phrases = phrases or load_phrases()
     messages = [{"role": "system", "content": prompt.system_prompt()},
                 {"role": "user", "content": prompt.user_message(question, sources)}]

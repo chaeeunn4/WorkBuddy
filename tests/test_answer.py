@@ -73,6 +73,7 @@ def test_finalize_low_evidence_by_model_and_similarity():
     f = finalize(a, "FINANCE_QA", top_score=0.8, theta=0.5, phrases=PHRASES)
     assert f.low_evidence and f.low_reasons == ["model"]
     assert PHRASES["insufficient"] in f.final and "1332" in f.final and "Banks set" in f.final
+    assert PHRASES["general_info_label"] in f.final
     b = parse_answer('{"answer": "Rule [1].", "citations": [1], "evidence": "sufficient", "general_info": "", '
                      '"eligibility_question": true}', "m", 3)
     g = finalize(b, "LABOR_QA", top_score=0.3, theta=0.5, phrases=PHRASES)
@@ -83,8 +84,25 @@ def test_finalize_low_evidence_by_model_and_similarity():
     assert not h.low_evidence and h.final == "Rule [1]."
 
 
+def test_no_general_label_when_general_info_empty():
+    a = parse_answer('{"answer": "No amount in sources [1].", "evidence": "insufficient", "general_info": ""}', "m", 1)
+    f = finalize(a, "LABOR_QA", 0.8, 0.5, PHRASES)
+    assert PHRASES["insufficient"] in f.final and PHRASES["general_info_label"] not in f.final
+
+
+def test_eligibility_guide_only_when_not_ineligible():
+    def fin(eligible):
+        a = parse_answer('{"answer": "Rule [1].", "evidence": "sufficient", "eligibility_question": true, '
+                         f'"eligible": "{eligible}"}}', "m", 1)
+        return finalize(a, "LABOR_QA", 0.9, 0.5, PHRASES)
+    assert fin("no").eligible == "no" and PHRASES["eligibility_guide"] not in fin("no").final
+    assert fin("yes").final.endswith(PHRASES["eligibility_guide"])
+    assert fin("maybe").eligible == "unclear" and fin("maybe").final.endswith(PHRASES["eligibility_guide"])
+
+
 def test_general_info_number_rule_ignores_visa_names():
     assert not general_info_has_numbers("E-9 workers can ask their bank.")
+    assert not general_info_has_numbers("Online banks often pay more [1].")
     assert general_info_has_numbers("The minimum wage is 10,320 won.")
     assert general_info_has_numbers("It changed in 2025.")
 
@@ -256,7 +274,7 @@ def test_repository_question_files():
     test, dev = evaluate.load_questions("test"), evaluate.load_questions("dev")
     assert len(test) == 30 and len(dev) == 10 and len({q["id"] for q in test + dev}) == 40
     count = lambda qs, t: sum(q["type"] == t for q in qs)
-    assert [count(test, t) for t in evaluate.TYPES] == [8, 8, 3, 7, 4]
+    assert [count(test, t) for t in evaluate.TYPES] == [8, 8, 3, 8, 3]
     for q in test + dev:
         assert q["route"] in ("LABOR_QA", "FINANCE_QA") and q["question"].isascii()
         assert q["expected"] in ("answer", "eligibility_guide", "insufficient") and q["key_points"]
@@ -267,4 +285,4 @@ def test_repository_question_files():
 def test_phrases_file():
     p = load_phrases()
     assert set(p["contacts"]) == {"LABOR_QA", "FINANCE_QA"} and "1350" in p["contacts"]["LABOR_QA"]
-    assert "not from our documents" in p["insufficient"]
+    assert "not from our documents" in p["general_info_label"] and p["version"] >= 2

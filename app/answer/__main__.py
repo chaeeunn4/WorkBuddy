@@ -6,6 +6,7 @@
   run --models A,B --set dev|test [--judges J1,J2,J3]
                                          답변 + 자동 검사 (+ 다른 회사 판정 모델 2개로 루브릭 채점)
   judge FILE --judges J1,J2,J3           저장된 run 결과에 판정만 추가 (답변은 다시 만들지 않음)
+  rescore FILE                           저장된 답변으로 자동 검사만 다시 계산 (질문 파일 정정 뒤, 호출 없음)
   sheet FILE [--models A,B]              사람 블라인드 채점표(CSV)와 대응표(key.json) 내보내기
   human KEY SHEET [SHEET2]               채점표 집계 (두 명이면 2점 이상 차이 나는 답변 표시)
   ask "질문" --model M                   라우터 → 검색 → 답변 전체 실행
@@ -156,6 +157,22 @@ def cmd_judge(args) -> int:
     return 0
 
 
+def cmd_rescore(args) -> int:
+    data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    questions = evaluate.load_questions(data["meta"]["set"])
+    _, ctx = evaluate.load_contexts()
+    for model, entry in data["results"].items():
+        entry["auto"] = evaluate.auto_metrics(questions, entry["answers"], ctx)
+        a = entry["auto"]
+        print(f"{model}: 근거 부족 처리 {a['insufficient_detected']}  잘못된 근거 부족 {a['false_insufficient']}  "
+              f"근거 문서 인용 {a['gold_cited']}  자동 치명 {a['critical']}")
+    data["meta"]["questions_sha"] = evaluate.file_sha(evaluate.SETS.get(data["meta"]["set"], Path(data["meta"]["set"])))
+    data["meta"]["rescored_from"] = Path(args.file).name
+    md = evaluate.save(data["results"], data["meta"])
+    print(f"→ {md}")
+    return 0
+
+
 def cmd_sheet(args) -> int:
     data = json.loads(Path(args.file).read_text(encoding="utf-8"))
     questions = evaluate.load_questions(data["meta"]["set"])
@@ -197,7 +214,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--embed-model")
     s.set_defaults(func=cmd_theta)
     s = sub.add_parser("ping")
-    s.add_argument("--model", required=True)
+    s.add_argument("--model", default="gpt-6-luna")
     s.set_defaults(func=cmd_ping)
     s = sub.add_parser("run")
     s.add_argument("--models", required=True)
@@ -210,6 +227,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--judges", required=True)
     s.add_argument("--workers", type=int, default=2)
     s.set_defaults(func=cmd_judge)
+    s = sub.add_parser("rescore")
+    s.add_argument("file")
+    s.set_defaults(func=cmd_rescore)
     s = sub.add_parser("sheet")
     s.add_argument("file")
     s.add_argument("--models")
@@ -220,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(func=cmd_human)
     s = sub.add_parser("ask")
     s.add_argument("query")
-    s.add_argument("--model", required=True)
+    s.add_argument("--model", default="gpt-6-luna")
     s.set_defaults(func=cmd_ask)
     args = p.parse_args(argv)
     try:

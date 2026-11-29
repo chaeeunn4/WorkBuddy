@@ -20,6 +20,7 @@ from app.retrieval.config import EVAL
 THETA_PATH = EVAL / "answer_theta.json"
 DEFAULT_ROUTER_MODEL = "claude-haiku-5-5"
 DEFAULT_ROUTER_TAU = 0.7
+DEFAULT_ANSWER_MODEL = "gpt-6-luna"   # 답변 생성 평가서 선정값 (2026-11-29)
 
 
 def default_theta() -> float | None:

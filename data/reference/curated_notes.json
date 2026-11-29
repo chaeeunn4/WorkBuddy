@@ -42,7 +42,7 @@
       "text": "Rules that are not listed in Annex 1 do not apply to a workplace that regularly employs 4 or fewer workers. For example: the 40-hour weekly limit (Article 50), the limit on overtime (Article 53), the 50% extra pay for overtime, night and holiday work (Article 56) and paid annual leave (Article 60).",
       "source_ko": "별표1 목록에 제50조, 제53조, 제56조, 제60조가 없음 (근로기준법 제11조제2항, 시행령 제7조)",
       "checks": {"not_listed": [50, 53, 56, 60]},
-      "related_conditions": ["R7"]
+      "related_conditions": ["R7","R10"]
     },
     {
       "id": "ANNEX2:daily_hours",

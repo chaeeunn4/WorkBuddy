@@ -1,0 +1,10 @@
+{
+  "theta": 0.6893,
+  "answerable_min": 0.6893,
+  "unanswerable_max": 0.7466,
+  "false_low": 0,
+  "missed_unanswerable": 3,
+  "n_answerable": 71,
+  "n_unanswerable": 5,
+  "embed_model": "gemini-embedding-2"
+}

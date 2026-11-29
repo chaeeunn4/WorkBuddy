@@ -83,15 +83,26 @@ def _theta() -> float | None:
 
 def cmd_ping(args) -> int:
     from app.answer.generate import generate
+    from app.answer.llm import chat
     from app.answer.sources import from_dicts
+
+    raw = {}
+
+    def recording_chat(*a, **k):
+        res = chat(*a, **k)
+        raw["last"] = res
+        return res
 
     _, ctx = evaluate.load_contexts()
     q = evaluate.load_questions("dev")[0]
     c = ctx[q["id"]]
-    a = generate(args.model, q["question"], q["route"], from_dicts(c["sources"]), c["top_score"], _theta())
-    print(f"{args.model}: {a.status} {a.ms}ms 토큰 {a.input_tokens}/{a.output_tokens} 인용 {a.used_sources} "
-          f"잘못된 인용 {a.invalid_citations} 근거 부족 {a.low_evidence}")
-    print(a.final or a.raw or a.error)
+    a = generate(args.model, q["question"], q["route"], from_dicts(c["sources"]), c["top_score"], _theta(),
+                 chat_fn=recording_chat)
+    print(f"{args.model}: {a.status} {a.ms}ms 토큰 {a.input_tokens}/{a.output_tokens} finish {a.finish_reason} "
+          f"인용 {a.used_sources} 잘못된 인용 {a.invalid_citations} 근거 부족 {a.low_evidence}")
+    print(a.final or a.error)
+    if a.status != "ok" and raw.get("last") is not None:
+        print("응답 원문:", json.dumps(raw["last"].raw, ensure_ascii=False)[:1500])
     return 0 if a.status == "ok" else 1
 
 

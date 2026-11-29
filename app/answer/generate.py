@@ -45,6 +45,7 @@ class Answer:
     output_tokens: int = 0
     error: str | None = None
     raw: str = ""
+    finish_reason: str | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -105,7 +106,7 @@ ChatFn = Callable[..., ChatResult]
 
 def generate(model: str, question: str, route: str, sources: list[Source], top_score: float | None,
              theta: float | None, phrases: dict | None = None, chat_fn: ChatFn = chat,
-             max_tokens: int = 800) -> Answer:
+             max_tokens: int = 4000) -> Answer:
     phrases = phrases or load_phrases()
     messages = [{"role": "system", "content": prompt.system_prompt()},
                 {"role": "user", "content": prompt.user_message(question, sources)}]
@@ -119,9 +120,12 @@ def generate(model: str, question: str, route: str, sources: list[Source], top_s
             res2 = chat_fn(model, messages, max_tokens=max_tokens)
             retry = parse_answer(res2.content, model, len(sources))
             res = ChatResult(res2.content, res.input_tokens + res2.input_tokens,
-                             res.output_tokens + res2.output_tokens, res2.ms)
+                             res.output_tokens + res2.output_tokens, res2.ms, None, res2.finish_reason, res2.raw)
             ans = retry
         except LLMError as e:
             ans.error = f"재시도 실패: {e}"
     ans.ms, ans.input_tokens, ans.output_tokens = res.ms, res.input_tokens, res.output_tokens
+    ans.finish_reason = res.finish_reason
+    if ans.status == "format_error":
+        ans.error = f"{ans.error} (finish_reason={res.finish_reason}, 본문 {len(res.content)}자)"
     return finalize(ans, route, top_score, theta, phrases)

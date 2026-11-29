@@ -64,7 +64,7 @@ def judge_one(judge_model: str, q: dict, sources: list[Source], final_answer: st
                 {"role": "user", "content": user_message(q, sources, final_answer)}]
     for _ in range(2):
         try:
-            res: ChatResult = chat_fn(judge_model, messages, max_tokens=400)
+            res: ChatResult = chat_fn(judge_model, messages, max_tokens=2000)
         except LLMError as e:
             return {"judge": judge_model, "status": "error", "error": str(e)}
         scores = parse_scores(res.content)

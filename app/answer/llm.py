@@ -23,6 +23,8 @@ class ChatResult:
     output_tokens: int
     ms: int                      # 성공한 요청 한 번의 시간 (대기·재시도 제외)
     cost: float | None = None
+    finish_reason: str | None = None
+    raw: dict | None = None      # 응답 원문 (형식 오류 확인용, 저장하지 않음)
 
 
 def vendor(model: str) -> str:
@@ -66,14 +68,16 @@ def chat(model: str, messages: list[dict], max_tokens: int = 800, temperature: f
             raise LLMError(f"{r.status_code} {url}: {r.text[:300]}")
         data = r.json()
         try:
-            content = data["choices"][0]["message"]["content"]
-        except (KeyError, IndexError, TypeError) as e:
+            choice = data["choices"][0]
+            content = choice["message"].get("content")
+        except (KeyError, IndexError, TypeError, AttributeError) as e:
             raise LLMError(f"응답 형식 오류: {e}") from e
         if isinstance(content, list):
             content = "".join(p.get("text", "") for p in content if isinstance(p, dict))
         u = data.get("usage") or {}
         return ChatResult(content or "", int(u.get("prompt_tokens") or u.get("input_tokens") or 0),
-                          int(u.get("completion_tokens") or u.get("output_tokens") or 0), ms, u.get("cost"))
+                          int(u.get("completion_tokens") or u.get("output_tokens") or 0), ms, u.get("cost"),
+                          choice.get("finish_reason"), data)
     raise LLMError(error)
 
 

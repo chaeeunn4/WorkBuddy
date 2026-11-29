@@ -3,7 +3,7 @@
 .env
     API_KEY=...                                    게이트웨이 키
     BASE_URL=https://api.baze.co/v1/gateway        (생략 시 이 값)
-    EMBED_MODEL=text-embedding-3-small             (생략 시 이 값)
+    EMBED_MODEL=gemini-embedding-2                 (생략 시 이 값)
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ EVAL = DATA / "eval"
 POLICY_PATH = DATA / "reference" / "scope_policy.json"
 
 DEFAULT_BASE_URL = "https://api.baze.co/v1/gateway"
-DEFAULT_EMBED_MODEL = "text-embedding-3-small"
+DEFAULT_EMBED_MODEL = "gemini-embedding-2"
 
 
 @dataclass(frozen=True)

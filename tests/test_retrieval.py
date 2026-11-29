@@ -9,8 +9,7 @@ from app.retrieval.embedder import EmbeddingError, GatewayEmbedder, HashEmbedder
 from app.retrieval.search import Retriever  # noqa: E402
 
 POLICY = {
-    "top_k": 5, "refuse_share": 0.6,
-    "routes": {"LABOR_QA": {"refuse_topics": ["dismissal"]}, "FINANCE_QA": {"refuse_topics": ["stay_permit"]}},
+    "top_k": 5,
     "status": {"ok": "answer_en", "stale": "answer_from_korean_original", "unverified": "answer_en_with_as_of",
                "unreviewed": "exclude", "deleted": "exclude"},
 }
@@ -94,7 +93,7 @@ def test_rank_is_unfiltered_and_doc_level(retriever):
 
 
 def test_status_policy_and_korean_for_stale(retriever):
-    r = retriever.retrieve("late payment interest overdue wage", route="LABOR_QA")
+    r = retriever.retrieve("late payment interest overdue wage")
     stale = next(c for c in r.context if c.doc_key == "LSA_DECREE:17")
     assert stale.action == "answer_from_korean_original" and stale.korean == "한국어 LSA_DECREE:17"
     r2 = retriever.retrieve("part time weekly holiday note")
@@ -102,18 +101,18 @@ def test_status_policy_and_korean_for_stale(retriever):
 
 
 def test_see_also_adds_reference_group(retriever):
-    r = retriever.retrieve("using an atm machine", route="FINANCE_QA")
+    r = retriever.retrieve("using an atm machine")
     via = {c.doc_key: c.via for c in r.context}
     assert via["GUIDE:1-2-(3)"] == "search"
     assert {"GUIDE:REF-4:woori-bank", "GUIDE:REF-4:kb-kookmin-bank"} <= set(via)
 
 
-def test_refuse_when_top_results_are_refuse_topics(retriever):
-    r = retriever.retrieve("fired dismissal notice", route="LABOR_QA", top_k=3)
-    assert r.refuse and r.refuse_share >= 0.6
-    assert all(why.startswith("refuse_topic") for _, why in r.excluded)
-    assert not retriever.retrieve("fired dismissal notice", route=None, top_k=3).refuse   # 경로 없으면 판단 안 함
-    assert not retriever.retrieve("weekly paid holiday pay", route="LABOR_QA").refuse
+def test_no_refusal_and_refuse_topic_docs_stay_in_context(retriever):
+    # 거절은 라우터만 한다: 해고 조문이 상위를 차지해도 검색은 거절하지 않고 근거에서도 빼지 않는다
+    r = retriever.retrieve("fired dismissal notice", top_k=3)
+    assert not hasattr(r, "refuse")
+    assert {c.doc_key for c in r.context} >= {"LSA:23", "LSA:26", "LSA:27"}
+    assert r.excluded == []
 
 
 # ── 평가 ─────────────────────────────────────
@@ -122,8 +121,6 @@ QUESTIONS = [
     {"id": "Q1", "category": "clean", "route": "LABOR_QA", "question": "weekly paid holiday pay", "gold": ["LSA:55"]},
     {"id": "Q2", "category": "linked", "route": "FINANCE_QA", "question": "using an atm machine",
      "gold": ["GUIDE:REF-4:*", "GUIDE:1-2-(3)"], "context_gold": ["GUIDE:REF-4"]},
-    {"id": "Q3", "category": "refuse", "route": "LABOR_QA", "question": "fired dismissal notice written",
-     "gold": [], "expect_refuse": True},
     # 겹치는 단어가 있는 문서가 6개라 단어가 하나도 겹치지 않는 LSA:56은 상위 5개 밖 → 놓침
     {"id": "Q4", "category": "broken", "route": "FINANCE_QA", "question": "fired dismissal written notice atm bank",
      "gold": ["LSA:56"]},
@@ -136,11 +133,7 @@ def test_evaluate_metrics(retriever):
     assert m["overall"]["n"] == 3
     assert m["by_category"]["clean"]["hit@1"] == 1.0
     assert m["context@linked"] == 1.0
-    assert m["refuse_recall"] == 1.0
-    rows = {r["id"]: r for r in res["rows"]}
-    assert not rows["Q1"]["refuse"] and not rows["Q2"]["refuse"]
-    assert m["false_refuse"] == round(sum(r["refuse"] for r in res["rows"] if not r["expect_refuse"]) / 3, 3)
-    assert "Q4" in m["misses"]
+    assert "Q4" in m["misses"] and "refuse_recall" not in m
 
 
 def test_gold_must_exist_in_release(retriever):
@@ -156,7 +149,7 @@ def test_matches_and_rank():
 
 def test_save_writes_json_and_table(retriever, tmp_path):
     res = evaluate.evaluate(retriever, QUESTIONS)
-    md = evaluate.save({"hash-test": res}, {"release_id": "r1", "questions": 4}, out_dir=tmp_path / "out")
+    md = evaluate.save({"hash-test": res}, {"release_id": "r1", "questions": 3}, out_dir=tmp_path / "out")
     text = md.read_text(encoding="utf-8")
     assert "| hash-test |" in text and "Q4" in text
     assert md.with_suffix(".json").exists()
@@ -164,13 +157,13 @@ def test_save_writes_json_and_table(retriever, tmp_path):
 
 def test_repository_question_set_is_well_formed():
     qs = evaluate.load_questions()
-    assert len(qs) >= 40 and len({q["id"] for q in qs}) == len(qs)
+    assert len(qs) == 36 and len({q["id"] for q in qs}) == len(qs)
     cats = {q["category"] for q in qs}
-    assert cats == {"clean", "broken", "vocab", "linked", "refuse"}
+    assert cats == {"clean", "broken", "vocab", "linked"}      # 범위 밖 질문은 라우터 평가로
     for q in qs:
         assert q["route"] in ("LABOR_QA", "FINANCE_QA")
         assert q["question"].isascii()                       # 설계서: 영어 질문만
-        assert bool(q["gold"]) != bool(q.get("expect_refuse"))
+        assert q["gold"] and "expect_refuse" not in q
 
 
 # ── 게이트웨이 호출 (네트워크 없이) ─────────────

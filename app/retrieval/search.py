@@ -2,12 +2,14 @@
 
 1. 검색(필터 없음): 질문 임베딩으로 청크 n개를 받고, 문서 단위로 합쳐 순위를 매긴다.
    평가는 이 순위로 한다.
-2. 거절 판단: 상위 k개 문서 중 경로(route)의 refuse_topics 비율이 refuse_share 이상이면 refuse=True
-   (라우터가 놓친 범위 밖 질문을 잡는 두 번째 안전장치).
-3. 근거 조립: 상위 k개 문서에서
-   - status 정책이 exclude인 문서, refuse_topics 문서를 뺀다 (excluded에 사유를 남김)
+2. 근거 조립: 상위 k개 문서에서
+   - status 정책이 exclude인 문서(삭제, 검토 전 등)를 뺀다 (excluded에 사유를 남김)
    - 남은 문서의 see_also가 가리키는 부록 group 문서를 키로 덧붙인다 (via='see_also')
    - stale 문서는 한국어 현행 원문을 함께 싣는다 (action='answer_from_korean_original')
+
+범위 밖 판단(거절)은 하지 않는다. 거절은 라우터만 정한다. 문서 주제는 질문의 의도가 아니라
+단어가 비슷한지를 따라가서, 검색 결과로 거절하면 범위 안 질문을 막을 수 있기 때문이다
+(예: 임금 체불 질문에 산재·해고 조문이 상위에 오는 경우).
 """
 
 from __future__ import annotations
@@ -20,7 +22,6 @@ from app.retrieval.release_store import Release
 
 DEFAULT_N_CHUNKS = 20
 DEFAULT_TOP_K = 5
-DEFAULT_REFUSE_SHARE = 0.6
 MAX_LINKED_DOCS = 20
 
 
@@ -49,10 +50,7 @@ class ContextItem:
 @dataclass
 class Retrieval:
     query: str
-    route: str | None
     ranked: list[DocHit]                         # 필터 없는 문서 순위 (평가용)
-    refuse: bool
-    refuse_share: float
     context: list[ContextItem]
     excluded: list[tuple[str, str]]              # (doc_key, 사유)
 
@@ -78,19 +76,11 @@ class Retriever:
             hits[key] = DocHit(key, len(hits) + 1, round(1 - dist, 4), [cid], meta["topic"], meta["status"])
         return list(hits.values())
 
-    def refuse_topics(self, route: str | None) -> set[str]:
-        if not route:
-            return set()
-        return set(self.policy["routes"].get(route, {}).get("refuse_topics", []))
-
-    # 2·3. 정책 적용
-    def retrieve(self, query: str, route: str | None = None, top_k: int | None = None) -> Retrieval:
+    # 2. 정책 적용
+    def retrieve(self, query: str, top_k: int | None = None) -> Retrieval:
         top_k = top_k or self.policy.get("top_k", DEFAULT_TOP_K)
-        threshold = self.policy.get("refuse_share", DEFAULT_REFUSE_SHARE)
         ranked = self.rank(query)
         top = ranked[:top_k]
-        refuse_set = self.refuse_topics(route)
-        share = sum(h.topic in refuse_set for h in top) / len(top) if top else 0.0
 
         context: list[ContextItem] = []
         excluded: list[tuple[str, str]] = []
@@ -100,9 +90,6 @@ class Retriever:
             action = self.policy["status"].get(hit.status, "exclude")
             if action == "exclude":
                 excluded.append((hit.doc_key, f"status:{hit.status}"))
-                continue
-            if hit.topic in refuse_set:
-                excluded.append((hit.doc_key, f"refuse_topic:{hit.topic}"))
                 continue
             text = "\n\n".join(self.release.chunks[c]["text"] for c in hit.chunk_ids)
             context.append(self._item(doc, "search", action, text))
@@ -118,8 +105,7 @@ class Retriever:
                 if action != "exclude":
                     context.append(self._item(doc, "see_also", action, doc["text"]))
                     seen.add(key)
-        return Retrieval(query, route, ranked, share >= threshold and bool(refuse_set), round(share, 2),
-                         context, excluded)
+        return Retrieval(query, ranked, context, excluded)
 
     @staticmethod
     def _item(doc: dict, via: str, action: str, text: str) -> ContextItem:

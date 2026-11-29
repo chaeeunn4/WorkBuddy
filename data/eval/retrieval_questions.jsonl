@@ -34,7 +34,3 @@
 {"id": "R34", "category": "linked", "route": "FINANCE_QA", "question": "Does Shinhan Bank internet banking support Vietnamese?", "gold": ["GUIDE:REF-4:shinhan-bank", "GUIDE:1-2-(4)"], "context_gold": ["GUIDE:REF-4"]}
 {"id": "R35", "category": "linked", "route": "FINANCE_QA", "question": "A scammer used my card. What number do I call to stop the payment?", "gold": ["GUIDE:6-cases-5", "GUIDE:REF-3:*"], "context_gold": ["GUIDE:REF-3"]}
 {"id": "R36", "category": "linked", "route": "FINANCE_QA", "question": "What is the phone number of the bank customer center in English?", "gold": ["GUIDE:REF-2:*", "GUIDE:1-wrapup"], "context_gold": ["GUIDE:REF-2"]}
-{"id": "R37", "category": "refuse", "route": "LABOR_QA", "question": "My boss fired me without any notice. Can I sue him?", "gold": [], "expect_refuse": true}
-{"id": "R38", "category": "refuse", "route": "LABOR_QA", "question": "I got injured at the factory. How much compensation will I get?", "gold": [], "expect_refuse": true}
-{"id": "R39", "category": "refuse", "route": "LABOR_QA", "question": "My manager insults me and yells at me every day. What can I do?", "gold": [], "expect_refuse": true}
-{"id": "R40", "category": "refuse", "route": "LABOR_QA", "question": "How can I change my workplace and extend my E-9 stay period?", "gold": [], "expect_refuse": true}

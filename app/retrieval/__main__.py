@@ -3,12 +3,11 @@
   ping [--model M]                       게이트웨이 임베딩 호출 확인 (차원, 토큰)
   index [--model M] [--release ID] [--rebuild]
                                          CURRENT(또는 ID) release의 청크를 임베딩해 Chroma 인덱스 생성
-  search "질문" [--model M] [--route LABOR_QA|FINANCE_QA]
-                                         필터 없는 순위 + 정책 적용 근거 출력
+  search "질문" [--model M]              필터 없는 순위 + status 정책을 적용한 근거 출력
   eval --models A,B,... [--build]        검색 평가. --build면 없는 인덱스를 먼저 만든다
   list                                   CURRENT release의 인덱스 목록
 
-모델을 생략하면 .env의 EMBED_MODEL (기본 text-embedding-3-small).
+모델을 생략하면 .env의 EMBED_MODEL (기본 "gemini-embedding-2")
 """
 
 from __future__ import annotations
@@ -56,11 +55,10 @@ def _retriever(model: str | None, release_id: str | None = None) -> Retriever:
 
 
 def cmd_search(args) -> int:
-    r = _retriever(args.model).retrieve(args.query, route=args.route)
+    r = _retriever(args.model).retrieve(args.query)
     print("순위 (필터 없음)")
     for h in r.ranked[:10]:
         print(f"  {h.rank:>2}. {h.score:.3f}  {h.doc_key:<32} {h.topic:<24} {h.status}")
-    print(f"거절: {r.refuse} (거절 topic 비율 {r.refuse_share})")
     print("근거")
     for c in r.context:
         print(f"  [{c.via}] {c.doc_key}  {c.action}  {c.title or ''}")
@@ -122,7 +120,6 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("search")
     s.add_argument("query")
     s.add_argument("--model")
-    s.add_argument("--route", choices=["LABOR_QA", "FINANCE_QA"])
     s.set_defaults(func=cmd_search)
     s = sub.add_parser("eval")
     s.add_argument("--models", required=True)

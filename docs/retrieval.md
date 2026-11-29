@@ -13,8 +13,8 @@ python -m app.retrieval ping       # 게이트웨이 확인: 모델, 차원, 토
 ## 명령
 
 ```powershell
-python -m app.retrieval index --model text-embedding-3-small      # CURRENT release 인덱스
-python -m app.retrieval search "boss not pay holiday money" --route LABOR_QA
+python -m app.retrieval index --model gemini-embedding-2      # CURRENT release 인덱스
+python -m app.retrieval search "boss not pay holiday money"
 python -m app.retrieval eval --models text-embedding-3-small,text-embedding-3-large,gemini-embedding-2,text-embedding-v4 --build
 python -m app.retrieval list
 ```
@@ -29,16 +29,17 @@ python -m app.retrieval list
 | `app/retrieval/embedder.py` | 게이트웨이 `/embeddings/` 호출(배치 64, 429·5xx 재시도, 토큰 집계), `HashEmbedder` |
 | `app/retrieval/release_store.py` | CURRENT release의 청크·문서·부록 group 읽기 |
 | `app/retrieval/index.py` | `data/index/<release>/<모델>/` Chroma(코사인) + `index_manifest.json`. 청크 해시가 다르면 열지 않음 |
-| `app/retrieval/search.py` | 필터 없는 문서 순위 → 거절 판단 → 정책 적용 근거 조립(see_also, stale 한국어 원문) |
+| `app/retrieval/search.py` | 필터 없는 문서 순위 → status 정책 적용 근거 조립(see_also, stale 한국어 원문). 거절하지 않음 |
 | `app/retrieval/evaluate.py` | 평가 지표 계산, `data/eval/results/`에 json + 비교표 md |
-| `data/eval/retrieval_questions.jsonl` | 평가 질문 40개 (영어만) |
+| `data/eval/retrieval_questions.jsonl` | 평가 질문 36개 (영어만) |
 
 ## 검색 순서
 
 1. 질문 임베딩으로 청크 20개 → 문서 단위로 합쳐 순위(필터 없음). 평가는 이 순위로 한다.
-2. 상위 5개 문서 중 경로의 `refuse_topics` 비율이 `refuse_share`(0.6) 이상이면 거절.
-3. 근거: status가 exclude(`deleted`, `unreviewed`, `unmatched`)인 문서와 거절 topic 문서를 빼고,
+2. 근거: 상위 5개 문서에서 status가 exclude(`deleted`, `unreviewed`, `unmatched`)인 문서를 빼고,
    `see_also`의 부록 group 문서를 키로 덧붙인다. `stale`은 한국어 현행 원문을 함께 싣는다.
+
+검색은 거절하지 않는다. 범위 밖 판단은 라우터만 한다(`docs/preprocessing.md` 참고).
 
 ## 교체
 

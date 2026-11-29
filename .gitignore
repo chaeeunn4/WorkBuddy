@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.egg-info/
+*.pyc
+.pytest_cache/
+.env
+data/raw/
+data/index/
+data/processed/
+_pdfs/
+data/eval/answer_contexts.jsonl

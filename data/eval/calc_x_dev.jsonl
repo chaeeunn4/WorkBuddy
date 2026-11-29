@@ -1,0 +1,8 @@
+{"id": "X04", "type": "all", "text": "Factory job, 11,000 won an hour, 30 hours a week. Perfect attendance this week.", "gold": {"hourly_wage": 11000, "weekly_hours": 30, "industry": "manufacturing", "absent_this_week": false}}
+{"id": "X06", "type": "all", "text": "My wage is 12000 an hour. I clean offices 25 hours a week and I came every day.", "gold": {"hourly_wage": 12000, "weekly_hours": 25, "industry": "service", "absent_this_week": false}}
+{"id": "X07", "type": "all", "text": "I work on a fishing boat. 10,320 won per hour, 40 hours a week, I didn't miss any day.", "gold": {"hourly_wage": 10320, "weekly_hours": 40, "industry": "fishery", "absent_this_week": false}}
+{"id": "X11", "type": "calc", "text": "I work at a convenience store Monday to Friday, 6 hours a day. 10,320 won per hour, no absence.", "gold": {"hourly_wage": 10320, "hours_per_day": 6, "days_per_week": 5, "weekly_hours": 30, "industry": "service", "absent_this_week": false}}
+{"id": "X12", "type": "calc", "text": "Three days a week, five and a half hours a day, on a farm. 10,320 won/hour. I worked every day.", "gold": {"hourly_wage": 10320, "hours_per_day": 5.5, "days_per_week": 3, "weekly_hours": 16.5, "industry": "agriculture", "absent_this_week": false}}
+{"id": "X16", "type": "missing", "text": "How much weekly holiday allowance can I get?", "gold": {}}
+{"id": "X19", "type": "trap", "text": "The minimum wage is 10,320 won, right? I work 40 hours a week.", "gold": {"weekly_hours": 40}}
+{"id": "X20", "type": "trap", "text": "I work in a factory every day and I am never absent.", "gold": {"industry": "manufacturing", "absent_this_week": false}}

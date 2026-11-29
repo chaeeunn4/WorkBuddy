@@ -1,0 +1,14 @@
+{
+  "description": "검색 단계 정책. 검색은 topic으로 거르지도, 거절하지도 않는다(범위 밖 판단은 라우터만 한다). top_k: 근거로 보는 상위 문서 수. status: 문서 상태별 처리 — exclude는 근거에서 빼고, 나머지는 답변 방식(안내 문구)을 정한다.",
+  "top_k": 5,
+  "status": {
+    "ok": "answer_en",
+    "amended_pending": "answer_en_with_pending_notice",
+    "stale": "answer_from_korean_original",
+    "unverified": "answer_en_with_as_of",
+    "curated": "answer_en_with_unofficial_translation_notice",
+    "unreviewed": "exclude",
+    "unmatched": "exclude",
+    "deleted": "exclude"
+  }
+}

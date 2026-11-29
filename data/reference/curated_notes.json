@@ -1,0 +1,118 @@
+{
+  "description": "공식 영어판이 없는 근로기준법 시행령 별표1·2 중 서비스 범위에 필요한 내용만 사람이 확인한 영어 문장으로 정리한 것(비공식 번역). 빌드할 때 checks를 등록된 별표 PDF와 대조하고, 어긋나면 그 문장은 문서로 내보내지 않는다. 문장을 고치면 reviewed_by·reviewed_at도 함께 고친다.",
+  "annexes": {
+    "annex_1": {
+      "title_en": "Enforcement Decree of the Labor Standards Act, Annex 1 (rules applied to workplaces with 4 or fewer workers)",
+      "revised": "2018-06-29"
+    },
+    "annex_2": {
+      "title_en": "Enforcement Decree of the Labor Standards Act, Annex 2 (working conditions of part-time workers)",
+      "revised": "2021-10-14"
+    }
+  },
+  "notes": [
+    {
+      "id": "ANNEX1:weekly_holiday",
+      "source": "annex_1",
+      "item": "제4장 근로시간과 휴식",
+      "topic": "working_hours",
+      "title": "Weekly paid holiday at workplaces with 4 or fewer workers",
+      "text": "At a workplace that regularly employs 4 or fewer workers, the weekly paid holiday (Labor Standards Act Article 55(1)) still applies.",
+      "source_ko": "제4장 근로시간과 휴식: 제54조, 제55조제1항, 제63조",
+      "checks": {"contains": ["제55조제1항"], "listed": [55]},
+      "related_conditions": ["R9"]
+    },
+    {
+      "id": "ANNEX1:other_rules_applied",
+      "source": "annex_1",
+      "item": "제2장·제3장·제4장",
+      "topic": "general",
+      "title": "Other rules that apply at workplaces with 4 or fewer workers",
+      "text": "At a workplace that regularly employs 4 or fewer workers, these rules also apply: written working conditions (Article 17), wage payment rules (Articles 43 to 45 and 47 to 49) and breaks (Article 54).",
+      "source_ko": "제2장 근로계약: 제17조 / 제3장 임금: 제43조부터 제45조까지, 제47조부터 제49조까지 / 제4장: 제54조",
+      "checks": {"listed": [17, 43, 44, 45, 47, 48, 49, 54]},
+      "related_conditions": []
+    },
+    {
+      "id": "ANNEX1:rules_not_applied",
+      "source": "annex_1",
+      "item": "별표1에 없는 조항",
+      "topic": "working_hours",
+      "title": "Rules that do not apply at workplaces with 4 or fewer workers",
+      "text": "Rules that are not listed in Annex 1 do not apply to a workplace that regularly employs 4 or fewer workers. For example: the 40-hour weekly limit (Article 50), the limit on overtime (Article 53), the 50% extra pay for overtime, night and holiday work (Article 56) and paid annual leave (Article 60).",
+      "source_ko": "별표1 목록에 제50조, 제53조, 제56조, 제60조가 없음 (근로기준법 제11조제2항, 시행령 제7조)",
+      "checks": {"not_listed": [50, 53, 56, 60]},
+      "related_conditions": ["R7","R10"]
+    },
+    {
+      "id": "ANNEX2:daily_hours",
+      "source": "annex_2",
+      "item": "2. 나",
+      "topic": "wages",
+      "title": "Daily contractual working hours of a part-time worker",
+      "text": "A part-time worker's daily contractual working hours = contractual working hours over 4 weeks ÷ the total contractual working days of a full-time worker over the same 4 weeks.",
+      "source_ko": "나. 단시간근로자의 1일 소정근로시간 수는 4주 동안의 소정근로시간을 그 기간의 통상 근로자의 총 소정근로일 수로 나눈 시간 수로 한다.",
+      "related_conditions": ["C0"]
+    },
+    {
+      "id": "ANNEX2:hourly_wage",
+      "source": "annex_2",
+      "item": "2. 가",
+      "topic": "wages",
+      "title": "How a part-time worker's wage is calculated",
+      "text": "A part-time worker's wage is calculated per hour in principle. The daily ordinary wage = daily contractual working hours × hourly wage.",
+      "source_ko": "가. 단시간근로자의 임금산정 단위는 시간급을 원칙으로 하며, 시간급 임금을 일급 통상임금으로 산정할 경우에는 나목에 따른 1일 소정근로시간 수에 시간급 임금을 곱하여 산정한다.",
+      "related_conditions": ["C0"]
+    },
+    {
+      "id": "ANNEX2:weekly_holiday",
+      "source": "annex_2",
+      "item": "4. 가, 라",
+      "topic": "working_hours",
+      "title": "Weekly paid holiday for part-time workers",
+      "text": "The employer must give a part-time worker the weekly paid holiday under Article 55. It is paid at the daily ordinary wage (daily contractual working hours × hourly wage).",
+      "source_ko": "가. 사용자는 단시간근로자에게 법 제55조에 따른 유급휴일을 주어야 한다. / 라. 가목 및 다목(생리휴가는 제외한다)의 경우에 사용자가 지급해야 하는 임금은 제2호가목에 따른 일급 통상임금을 기준으로 한다.",
+      "checks": {"contains": ["가. 사용자는 단시간근로자에게 법 제55조에 따른 유급휴일을 주어야 한다.",
+                              "라. 가목 및 다목(생리휴가는 제외한다)의 경우에 사용자가 지급해야 하는 임금은 제2호가목에 따른 일급 통상임금을 기준으로 한다."]},
+      "related_conditions": ["C0"]
+    },
+    {
+      "id": "ANNEX2:annual_leave",
+      "source": "annex_2",
+      "item": "4. 나, 마",
+      "topic": "working_hours",
+      "title": "Paid annual leave for part-time workers",
+      "text": "A part-time worker also gets paid annual leave (Article 60), counted in hours: a full-time worker's annual leave days × (the part-time worker's contractual working hours ÷ a full-time worker's contractual working hours) × 8 hours. Less than 1 hour counts as 1 hour. It is paid at the hourly wage.",
+      "source_ko": "나. 사용자는 단시간근로자에게 법 제60조에 따른 연차유급휴가를 주어야 한다. 이 경우 유급휴가는 다음의 방식으로 계산한 시간단위로 하며, 1시간 미만은 1시간으로 본다. (통상 근로자의 연차휴가일수 × 단시간근로자의 소정근로시간 ÷ 통상 근로자의 소정근로시간 × 8시간) / 마. 나목의 경우에 사용자가 지급하여야 하는 임금은 시간급을 기준으로 한다.",
+      "checks": {"contains": ["나. 사용자는 단시간근로자에게 법 제60조에 따른 연차유급휴가를 주어야 한다.",
+                              "1시간 미만은 1시간으로 본다.",
+                              "× 8시간",
+                              "마. 나목의 경우에 사용자가 지급하여야 하는 임금은 시간급을 기준으로 한다."]},
+      "related_conditions": []
+    },
+    {
+      "id": "ANNEX2:written_contract",
+      "source": "annex_2",
+      "item": "1. 가",
+      "topic": "labor_contract",
+      "title": "Written contract for part-time workers",
+      "text": "When hiring a part-time worker, the employer must write a contract that clearly states the wage, working hours and other working conditions, and give it to the worker.",
+      "source_ko": "가. 사용자는 단시간근로자를 고용할 경우에 임금, 근로시간, 그 밖의 근로조건을 명확히 적은 근로계약서를 작성하여 근로자에게 내주어야 한다.",
+      "related_conditions": []
+    },
+    {
+      "id": "ANNEX2:extra_work",
+      "source": "annex_2",
+      "item": "3. 가, 나",
+      "topic": "working_hours",
+      "title": "Work beyond contractual hours for part-time workers",
+      "text": "An employer may have a part-time worker work beyond the contractual working hours, or on a day that is not a contractual working day, only with the worker's agreement. The details and extent of such work must be specified in the employment contract or rules of employment.",
+      "source_ko": "가. 사용자는 단시간근로자를 소정 근로일이 아닌 날에 근로시키거나 소정근로시간을 초과하여 근로시키고자 할 경우에는 근로계약서나 취업규칙 등에 그 내용 및 정도를 명시하여야 하며, … / 나. 사용자는 근로자와 합의한 경우에만 초과근로를 시킬 수 있다.",
+      "checks": {"contains": ["가. 사용자는 단시간근로자를 소정 근로일이 아닌 날에 근로시키거나 소정근로시간을 초과하여 근로시키고자 할 경우에는 근로계약서나 취업규칙 등에 그 내용 및 정도를 명시하여야",
+                              "나. 사용자는 근로자와 합의한 경우에만 초과근로를 시킬 수 있다."]},
+      "related_conditions": []
+    }
+  ],
+  "reviewed_by": "이채은",
+  "reviewed_at": "2026-11-27"
+}

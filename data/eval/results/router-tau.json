@@ -1,27 +1,27 @@
 {
   "jev-1.14.0": {
-    "tau": 0.0,
+    "tau": 0.7,
     "labels_version": 1,
-    "from": "router-dev-20261129-143508.md"
+    "from": "router-dev-20261129-144513.md"
   },
   "jev-1.13.0": {
-    "tau": 0.0,
+    "tau": 0.7,
     "labels_version": 1,
-    "from": "router-dev-20261129-143508.md"
+    "from": "router-dev-20261129-144513.md"
   },
   "gpt-6-luna-decisions": {
     "tau": 0.84,
     "labels_version": 1,
-    "from": "router-dev-20261129-143508.md"
+    "from": "router-dev-20261129-144513.md"
   },
   "gpt-5.4-mini": {
-    "tau": 0.0,
+    "tau": 0.7,
     "labels_version": 1,
-    "from": "router-dev-20261129-143508.md"
+    "from": "router-dev-20261129-144513.md"
   },
   "claude-haiku-5-5": {
-    "tau": 0.0,
+    "tau": 0.7,
     "labels_version": 1,
-    "from": "router-dev-20261129-143508.md"
+    "from": "router-dev-20261129-144513.md"
   }
 }

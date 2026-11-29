@@ -9,7 +9,7 @@
   rescore FILE                           저장된 답변으로 자동 검사만 다시 계산 (질문 파일 정정 뒤, 호출 없음)
   sheet FILE [--models A,B]              사람 블라인드 채점표(CSV)와 대응표(key.json) 내보내기
   human KEY SHEET [SHEET2]               채점표 집계 (두 명이면 2점 이상 차이 나는 답변 표시)
-  ask "질문" --model M                   라우터 → 검색 → 답변 전체 실행
+  ask "질문" [--model M]                 라우터 → 검색 → 답변 전체 실행 (계산 질문이면 추출값 확인 화면)
 """
 
 from __future__ import annotations
@@ -196,6 +196,9 @@ def cmd_ask(args) -> int:
     reply = Pipeline(_retriever(), args.model).ask(args.query)
     print(f"[{reply.kind}] {reply.route or ''}")
     print(reply.text or reply.options)
+    if reply.kind == "confirm":
+        for k, v in reply.slots.items():
+            print(f"  {k} = {v['value']} ({v['status']})")
     for s in reply.sources:
         print(f"  [{s.n}] {s.label} (as of {s.as_of})")
     return 0
@@ -214,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--embed-model")
     s.set_defaults(func=cmd_theta)
     s = sub.add_parser("ping")
-    s.add_argument("--model", default="gpt-6-luna")
+    s.add_argument("--model", required=True)
     s.set_defaults(func=cmd_ping)
     s = sub.add_parser("run")
     s.add_argument("--models", required=True)
@@ -240,7 +243,7 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(func=cmd_human)
     s = sub.add_parser("ask")
     s.add_argument("query")
-    s.add_argument("--model", default="gpt-6-luna")
+    s.add_argument("--model", default=None, help="기본: ANSWER_MODEL 또는 gpt-6-luna")
     s.set_defaults(func=cmd_ask)
     args = p.parse_args(argv)
     try:

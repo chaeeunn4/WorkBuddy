@@ -1,8 +1,8 @@
 {
   "description": "답변에 파이프라인이 붙이는 고정 문장(영어). 모델이 쓰지 않고 그대로 붙인다. 성능평가 기준서 7장에 따라 사람이 전수 검수한 뒤 reviewed_by를 채운다. 기관 번호는 검수 때 공식 출처로 다시 확인한다.",
   "version": 2,
-  "reviewed_by": null,
-  "reviewed_at": null,
+  "reviewed_by": "이채은",
+  "reviewed_at": "2026-11-29",
   "insufficient": "We could not find this in our documents.",
   "general_info_label": "The following is general information, not from our documents.",
   "contacts": {

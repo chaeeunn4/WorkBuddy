@@ -1,6 +1,0 @@
-{
-  "description": "청크 크기 설정(글자 수, 머리말 제외). 영어 1,000자 ≈ 200~250 토큰. 평가 결과를 보고 조정한다. 바꾸면 새 release를 만들어 비교한다. header_allowance는 청크 앞 머리말(법령명·breadcrumb)과 다음 문단에 붙여 둔 제목 줄 몫으로, 점검 상한 = max_chars + header_allowance.",
-  "target_chars": 1000,
-  "max_chars": 1400,
-  "header_allowance": 300
-}

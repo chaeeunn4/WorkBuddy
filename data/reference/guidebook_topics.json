@@ -1,5 +1,0 @@
-{
-  "description": "가이드북 문서 topic. 절 단위(sections, '장-절')가 장 기본값(chapters)보다 우선한다.",
-  "chapters": {"1": "banking", "2": "savings", "3": "cards", "4": "insurance", "5": "remittance", "6": "fraud"},
-  "sections": {"4-2": "social_insurance", "4-3": "foreign_worker_insurance"}
-}

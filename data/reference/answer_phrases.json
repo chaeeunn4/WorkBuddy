@@ -12,5 +12,11 @@
   "eligibility_guide": "If you want me to calculate your weekly holiday allowance, tell me your hourly wage, your weekly contractual hours, your type of work, and whether you were absent this week.",
   "sources_note": "Sources are shown with the date they are based on. Laws can change, so please check important decisions with an official agency.",
   "out_of_scope": "Sorry, I can't help with this question. For legal disputes, call the Ministry of Employment and Labor at 1350. For visa, stay or changing your workplace, call the Foreign Workforce Counseling Center at 1577-0071.",
-  "choices": "I'm not sure what you need. Please choose one:"
+  "choices": "I'm not sure what you need. Please choose one:",
+    "route_options": {
+    "CALC": "Calculate my weekly holiday allowance",
+    "LABOR_QA": "A question about work rules (wages, hours, holidays)",
+    "FINANCE_QA": "A question about banking and money"
+  },
+  "error": "Sorry, something went wrong. Please try again in a moment."
 }

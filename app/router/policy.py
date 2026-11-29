@@ -12,7 +12,8 @@ from dataclasses import dataclass, field
 from app.router.client import RouteResult
 from app.router.labels import IN_SCOPE, OUT
 
-HELP_NOTE = "Legal disputes: 1350 (Ministry of Employment and Labor). Visa and stay: 1577-0071 (Immigration)."
+HELP_NOTE = ("Legal disputes: 1350 (Ministry of Employment and Labor). "
+             "Visa, stay or changing your workplace: 1577-0071 (Foreign Workforce Counseling Center).")
 
 
 @dataclass(frozen=True)

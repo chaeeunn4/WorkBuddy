@@ -38,6 +38,7 @@ class Reply:
     route: str | None = None
     text: str = ""
     options: list[str] = field(default_factory=list)
+    note: str | None = None                     # 선택지 아래 상담처 안내 (kind == choices)
     answer: Answer | None = None
     sources: list[Source] = field(default_factory=list)
     slots: dict = field(default_factory=dict)   # 계산 입력값. 브라우저가 들고 다음 요청에 다시 보낸다
@@ -59,15 +60,21 @@ class Pipeline:
         self.theta = theta if theta is not None else default_theta()
         self.phrases = load_phrases()
 
-    def ask(self, question: str, slots: dict | None = None) -> Reply:
-        """slots: 같은 채팅에서 브라우저가 보낸 계산 입력값 (서버는 저장하지 않음)."""
-        from app.router.policy import decide
+    def ask(self, question: str, slots: dict | None = None, route: str | None = None) -> Reply:
+        """slots: 같은 채팅에서 브라우저가 보낸 계산 입력값 (서버는 저장하지 않음).
+        route: 사용자가 선택지에서 고른 경로. 주면 라우터를 건너뛴다."""
+        from app.router.labels import IN_SCOPE
+        from app.router.policy import Action, decide
 
+        if route is not None and route not in IN_SCOPE:
+            raise ValueError(f"알 수 없는 경로: {route}")
         action = decide(self.router.classify(question), self.tau)
+        if route and action.kind != "out":          # 선택지에서 고른 경로는 따르되, 범위 밖 차단은 우회하지 못한다
+            action = Action("route", route=route)
         if action.kind == "out":
             return Reply("out", route=action.route, text=self.phrases["out_of_scope"])
         if action.kind == "choices":
-            return Reply("choices", text=self.phrases["choices"], options=action.options)
+            return Reply("choices", text=self.phrases["choices"], options=action.options, note=action.note)
         if action.route == "CALC":
             return self.extract(question, slots)
         r = self.retriever.retrieve(question)

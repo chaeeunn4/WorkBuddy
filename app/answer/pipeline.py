@@ -44,6 +44,7 @@ class Reply:
     slots: dict = field(default_factory=dict)   # 계산 입력값. 브라우저가 들고 다음 요청에 다시 보낸다
     form: dict | None = None                    # 확인 화면 (kind == confirm)
     calc: object | None = None                  # WeeklyHolidayResult (kind == calc)
+    understood_as: str | None = None            # 후속 질문을 바꿔 쓴 질문 (바뀌었을 때만, 화면에 표시)
 
 
 class Pipeline:
@@ -60,14 +61,28 @@ class Pipeline:
         self.theta = theta if theta is not None else default_theta()
         self.phrases = load_phrases()
 
-    def ask(self, question: str, slots: dict | None = None, route: str | None = None) -> Reply:
+    def ask(self, question: str, slots: dict | None = None, route: str | None = None,
+            history: list | None = None) -> Reply:
         """slots: 같은 채팅에서 브라우저가 보낸 계산 입력값 (서버는 저장하지 않음).
-        route: 사용자가 선택지에서 고른 경로. 주면 라우터를 건너뛴다."""
+        route: 사용자가 선택지에서 고른 경로 (라우터는 돌리되 범위 밖이 아니면 이 경로를 따름).
+        history: 최근 대화 (브라우저가 보냄). 있으면 질문을 혼자 읽혀도 뜻이 통하게 바꿔 쓴 뒤 진행한다."""
+        from app.answer.condense import condense
         from app.router.labels import IN_SCOPE
-        from app.router.policy import Action, decide
 
         if route is not None and route not in IN_SCOPE:
             raise ValueError(f"알 수 없는 경로: {route}")
+        original = question
+        c = condense(question, history, self.answer_model) if history else None
+        if c and c.changed:
+            question = c.question
+        understood = question if question != original else None
+        reply = self._route(question, original, slots, route)
+        reply.understood_as = understood
+        return reply
+
+    def _route(self, question: str, original: str, slots: dict | None, route: str | None) -> Reply:
+        from app.router.policy import Action, decide
+
         action = decide(self.router.classify(question), self.tau)
         if route and action.kind != "out":          # 선택지에서 고른 경로는 따르되, 범위 밖 차단은 우회하지 못한다
             action = Action("route", route=route)
@@ -76,7 +91,7 @@ class Pipeline:
         if action.kind == "choices":
             return Reply("choices", text=self.phrases["choices"], options=action.options, note=action.note)
         if action.route == "CALC":
-            return self.extract(question, slots)
+            return self.extract(original, slots)      # 값은 사용자가 이번에 쓴 문장에서만 뽑는다
         r = self.retriever.retrieve(question)
         sources = build_sources(r, self.retriever.release)
         ans = generate(self.answer_model, question, action.route, sources, top_score(r), self.theta,

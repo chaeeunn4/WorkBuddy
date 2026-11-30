@@ -56,7 +56,6 @@
   document.querySelectorAll("[data-s]").forEach(n => { n.textContent = S[n.dataset.s]; });
   input.placeholder = S.placeholder;
   $("help-lines").textContent = S.helpLines.join("\n");
-  S.topicItems.forEach(t => $("topics").append(el("button", { type: "button", text: t.label, onclick: () => ask(t.ask) })));
 
   // ── 서버 호출 ──────────────────────────────────────────────
   // 접속 코드 (배포에서만). 이 탭에만 두고 요청 헤더로 보낸다

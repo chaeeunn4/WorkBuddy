@@ -1,0 +1,16 @@
+# 버셀로 올리지 않는 것 (가이드북 데이터는 Hugging Face 비공개 Dataset에서 받음)
+.env
+.venv/
+_pdfs/
+dist/
+data/raw/
+data/processed/
+data/index/
+data/eval/*
+!data/eval/answer_theta.json
+tests/
+docs/
+preprocess/
+*.egg-info/
+__pycache__/
+cloudflared*.exe

@@ -9,9 +9,8 @@ window.WB_STRINGS = {
   welcomeBody: "I explain weekly holiday pay, Korean work rules, and banking in simple English. I can also calculate your weekly holiday pay.",
   tryAsking: "Try asking",
   examples: [
-    { icon: "💰", text: "How much weekly holiday pay do I get?" },
-    { icon: "📋", text: "Do I get a paid day off every week?" },
-    { icon: "🏦", text: "How do I send money home?" },
+    { icon: "💰", text: "My payslip has no weekly holiday pay. I work 8 hours a day, 5 days a week in a factory, 10,320 won an hour. How much should I get?" },
+    { icon: "🏦", text: "Someone on Facebook says he will pay me 500,000 won if I lend him my bank account card. Is it okay?" },
   ],
   privacy: "Your chat is not saved. Closing this tab deletes it.",
   notAdvice: "Not legal advice. For your own case, call 1350 (Ministry of Employment and Labor).",

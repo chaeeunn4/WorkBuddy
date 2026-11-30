@@ -3,7 +3,7 @@
 .env
     API_KEY=...                                    게이트웨이 키
     BASE_URL=https://api.baze.co/v1/gateway        (생략 시 이 값)
-    EMBED_MODEL=gemini-embedding-2                 (생략 시 이 값)
+    EMBED_MODEL=text-embedding-3-small             (생략 시 이 값)
 """
 
 from __future__ import annotations
@@ -15,13 +15,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
-RELEASES = DATA / "processed" / "releases"
-INDEX = DATA / "index"
+# 배포(버셀)에서는 release와 인덱스를 비공개 저장소에서 받아 WORKBUDDY_DATA_DIR(예: /tmp/wb-data)에 둔다
+_RUNTIME_DATA = Path(os.environ["WORKBUDDY_DATA_DIR"]) if os.getenv("WORKBUDDY_DATA_DIR") else DATA
+RELEASES = _RUNTIME_DATA / "processed" / "releases"
+INDEX = _RUNTIME_DATA / "index"
 EVAL = DATA / "eval"
 POLICY_PATH = DATA / "reference" / "scope_policy.json"
 
 DEFAULT_BASE_URL = "https://api.baze.co/v1/gateway"
-DEFAULT_EMBED_MODEL = "gemini-embedding-2"
+DEFAULT_EMBED_MODEL = "text-embedding-3-small"
 
 
 @dataclass(frozen=True)

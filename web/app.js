@@ -59,11 +59,25 @@
   S.topicItems.forEach(t => $("topics").append(el("button", { type: "button", text: t.label, onclick: () => ask(t.ask) })));
 
   // ── 서버 호출 ──────────────────────────────────────────────
+  // 접속 코드 (배포에서만). 이 탭에만 두고 요청 헤더로 보낸다
+  const CODE_KEY = "wb.code.v1";
+  let needCode = false;
+  const getCode = () => { try { return sessionStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } };
+  const setCode = c => { try { sessionStorage.setItem(CODE_KEY, c); } catch (e) { /* 무시 */ } };
+
   async function post(path, body) {
-    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" });
+    const headers = { "Content-Type": "application/json" };
+    const code = getCode();
+    if (code) headers["X-Access-Code"] = code;
+    const r = await fetch(path, { method: "POST", headers, body: JSON.stringify(body), credentials: "same-origin" });
     let data = null;
     try { data = await r.json(); } catch (e) { /* 본문 없음 */ }
-    if (!r.ok) throw new Error((data && data.error) || S.networkError);
+    if (!r.ok) {
+      const kind = data && data.detail && data.detail.error_code;
+      const err = new Error(kind === "rate_limited" ? S.rateLimited : kind === "access" ? S.accessWrong : (data && data.error) || S.networkError);
+      err.kind = kind || null;
+      throw err;
+    }
     return data;
   }
 
@@ -111,7 +125,8 @@
       if (reply.understood_as && uIdx >= 0 && state.items[uIdx]) state.items[uIdx].understood = reply.understood_as;
       state.items.push({ role: "bot", reply, q: retry ? retry.message : null });
     } catch (e) {
-      state.items.push({ role: "error", text: e.message || S.networkError, retry });
+      if (e.kind === "access") { needCode = true; pendingRetry = retry; if (retry && !retry.route) state.items.pop(); }
+      else state.items.push({ role: "error", text: e.message || S.networkError, retry });
     }
     busy = false; save(); render(); setComposer();
   }
@@ -119,6 +134,7 @@
   // ── 그리기 ────────────────────────────────────────────────
   function render() {
     msgs.replaceChildren();
+    if (needCode) { msgs.append(accessCard()); requestAnimationFrame(() => { const f = $("access-code"); if (f) f.focus(); }); }
     if (!state.items.length) msgs.append(welcome());
     else msgs.append(el("div", { class: "date", text: S.today }));
     const lastForm = lastFormIndex();
@@ -359,7 +375,7 @@
     $("length-warning").hidden = !over;
     $("count").textContent = `${fmt(len)} / ${fmt(MAX)}`;
     composer.classList.toggle("too-long", over);
-    send.disabled = busy || over || !input.value.trim();
+    send.disabled = busy || over || !input.value.trim() || needCode;
     input.placeholder = busy ? S.placeholderWait : S.placeholder;
   }
   input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; setComposer(); });
@@ -381,5 +397,33 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("dialog").hidden) closeDialog(); else if (!$("sheet").hidden) closeSheet(); } });
   desktop.addEventListener("change", () => { closeSheet(); render(); });
 
+  // ── 접속 코드 화면 ─────────────────────────────────────────
+  let pendingRetry = null;
+  function accessCard() {
+    const inp = el("input", { id: "access-code", type: "password", autocomplete: "off", "aria-describedby": "access-msg", style: "height:44px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--primary-tint);font-size:16px" });
+    const msg = el("div", { id: "access-msg", class: "xsmall", style: "color:var(--danger)", role: "alert" });
+    const btn = el("button", { class: "btn primary", type: "submit", text: S.accessEnter });
+    const f = el("form", { class: "card", style: "gap:10px" },
+      el("div", { class: "strong", text: S.accessTitle }), el("div", { class: "small muted", text: S.accessBody }),
+      el("label", { class: "visually-hidden", for: "access-code", text: S.accessTitle }), inp, msg, btn);
+    f.addEventListener("submit", async e => {
+      e.preventDefault();
+      const code = inp.value.trim();
+      if (!code) return;
+      btn.disabled = true;
+      try {
+        await post("/api/auth", { code });
+        setCode(code); needCode = false; render(); setComposer();
+        const r = pendingRetry; pendingRetry = null;
+        if (r) ask(r.message, r.route);
+        else input.focus();
+      } catch (err) { msg.textContent = err.message; btn.disabled = false; inp.select(); }
+    });
+    return el("div", { class: "msg bot", style: "max-width:100%" }, f);
+  }
+
   render(); setComposer();
+  fetch("/api/health").then(r => r.json()).then(h => {
+    if (h && h.access_required && !getCode()) { needCode = true; render(); setComposer(); }
+  }).catch(() => { /* 오프라인이면 보낼 때 다시 알림 */ });
 })();

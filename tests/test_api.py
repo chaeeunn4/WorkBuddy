@@ -51,7 +51,7 @@ def client():
 
 
 def test_health(client):
-    assert client.get("/api/health").json() == {"ok": True}
+    assert client.get("/api/health").json() == {"ok": True, "access_required": False}
 
 
 def test_answer_shape_hides_internal_fields(client):

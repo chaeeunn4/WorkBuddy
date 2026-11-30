@@ -9,3 +9,5 @@ data/index/
 data/processed/
 _pdfs/
 data/eval/answer_contexts.jsonl
+dist/
+cloudflared*.exe

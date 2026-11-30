@@ -129,8 +129,7 @@ def test_api_access_code_and_rate_limit(monkeypatch):
 def test_vercel_config_is_valid():
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
-    cfg = json.loads((root / "vercel.json").read_text(encoding="utf-8"))
-    assert cfg["rewrites"][0]["destination"] == "/api/index"
+    assert 'entrypoint = "app.api.main:app"' in (root / "pyproject.toml").read_text(encoding="utf-8")
     ignore = (root / ".vercelignore").read_text(encoding="utf-8")
     for must in ("data/raw/", "data/processed/", "data/index/", ".env", "_pdfs/"):
         assert must in ignore
